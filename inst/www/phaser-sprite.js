@@ -39,6 +39,12 @@ function setSpriteDepth(name, depth) {
   }, "setSpriteDepth()");
 }
 
+function setSpriteScale(name, x, y = x) {
+  withSprite(name, (sprite) => {
+    sprite.setScale(x, y);
+  }, "setSpriteScale()");
+}
+
 function setSpriteBodySize(name, width, height, offsetX, offsetY) {
   withSprite(name, (sprite) => {
     sprite.body.setSize(width, height, false);

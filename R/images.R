@@ -65,6 +65,15 @@ Image <- R6::R6Class(
       send_js(private, js)
       invisible(self)
     },
+    #' @description Set the image's display scale. Calls made before the image
+    #'   loads are queued.
+    #' @param x Numeric. Horizontal scale factor, or uniform scale factor when
+    #'   `y` is omitted.
+    #' @param y Numeric. Vertical scale factor. Defaults to `x`.
+    #' @return This image object, invisibly, to support method chaining.
+    set_scale = function(x, y = x) {
+      send_set_scale(private, self, x, y)
+    },
     #' @description Add a click event listener to the image that triggers an R
     #'   function when clicked.
     #' @param event_fun A function.

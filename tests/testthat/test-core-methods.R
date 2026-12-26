@@ -23,6 +23,8 @@ test_that("Image and Rectangle methods send expected JS", {
   img$stop_camera_follow()
   img$set_scroll_factor(0)
   expect_identical(img$set_depth(20), img)
+  expect_identical(img$set_scale(8), img)
+  expect_identical(img$set_scale(8, 6), img)
 
   rect <- Rectangle$new("hitbox", 1, 2, 3, 4, "0xff00ff", TRUE, TRUE, session = session)
   rect$show()
@@ -40,6 +42,8 @@ test_that("Image and Rectangle methods send expected JS", {
   expect_true(any(grepl("stopCameraFollow\\('ground'\\);", msgs)))
   expect_true(any(grepl("setScrollFactor\\('ground', 0.000000, 0.000000\\);", msgs)))
   expect_true(any(grepl("setSpriteDepth\\('ground', 20.000000\\);", msgs)))
+  expect_true(any(grepl('setSpriteScale("ground", 8, 8);', msgs, fixed = TRUE)))
+  expect_true(any(grepl('setSpriteScale("ground", 8, 6);', msgs, fixed = TRUE)))
   expect_true(any(grepl("addRectangle\\('hitbox', 1, 2, 3, 4, 0xff00ff, true, true\\);", msgs)))
   expect_true(any(grepl("showImage\\('hitbox'\\);", msgs)))
   expect_true(any(grepl("hideImage\\('hitbox'\\);", msgs)))
@@ -623,4 +627,40 @@ test_that("save_game writes a supplied Phaser snapshot immediately", {
   expect_equal(saves[[1]]$phaser$objects$hero$x, 321)
   loaded <- game$load_game("checkpoint", restore = FALSE, directory = directory)
   expect_equal(loaded$score, 12)
+})
+
+test_that("Image, Sprite, and StaticSprite set_scale supports uniform, paired, invisible chaining, and validation", {
+  session <- make_mock_session()
+  img <- Image$new("bg", "bg.png", 0, 0, TRUE, FALSE, session = session)
+  spr <- Sprite$new("hero", "hero.png", 0, 0, 32, 32, 4, 12, session = session)
+  st <- StaticSprite$new("rock", "rock.png", 10, 20, session = session)
+
+  img_res <- withVisible(img$set_scale(8))
+  expect_false(img_res$visible)
+  expect_identical(img_res$value, img)
+  expect_identical(img$set_scale(8, 6)$set_depth(5), img)
+
+  spr_res <- withVisible(spr$set_scale(2.5))
+  expect_false(spr_res$visible)
+  expect_identical(spr_res$value, spr)
+  expect_identical(spr$set_scale(2, 3)$set_depth(6), spr)
+
+  st_res <- withVisible(st$set_scale(0.5))
+  expect_false(st_res$visible)
+  expect_identical(st_res$value, st)
+  expect_identical(st$set_scale(0.5, 1.5)$set_depth(7), st)
+
+  msgs <- vapply(session$get_messages(), function(m) m$message$js, character(1))
+  expect_true(any(grepl('setSpriteScale("bg", 8, 8);', msgs, fixed = TRUE)))
+  expect_true(any(grepl('setSpriteScale("bg", 8, 6);', msgs, fixed = TRUE)))
+  expect_true(any(grepl('setSpriteScale("hero", 2.5, 2.5);', msgs, fixed = TRUE)))
+  expect_true(any(grepl('setSpriteScale("hero", 2, 3);', msgs, fixed = TRUE)))
+  expect_true(any(grepl('setSpriteScale("rock", 0.5, 0.5);', msgs, fixed = TRUE)))
+  expect_true(any(grepl('setSpriteScale("rock", 0.5, 1.5);', msgs, fixed = TRUE)))
+
+  expect_error(img$set_scale(NA), "x must be a finite number")
+  expect_error(img$set_scale(Inf), "x must be a finite number")
+  expect_error(spr$set_scale(c(1, 2)), "x must be a finite number")
+  expect_error(spr$set_scale(2, "3"), "y must be a finite number")
+  expect_error(st$set_scale(2, NA_real_), "y must be a finite number")
 })

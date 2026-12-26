@@ -14,6 +14,7 @@ function runtime() {
     const sprite = new EventEmitter();
     Object.assign(sprite, {scene, active: true, y: 100, depth: 0});
     sprite.setDepth = depth => {sprite.depth = depth;};
+    sprite.setScale = (...args) => {sprite.scale = args;};
     sprite.body = {
       setSize: (...args) => {sprite.size = args;},
       setOffset: (...args) => {sprite.offset = args;}
@@ -124,4 +125,13 @@ test('knockback moves a sprite without replacing its damage animation', () => {
   motion.onStart();
   motion.onComplete();
   assert.deepEqual(played, ['mushroom_move_right', 'idle']);
+});
+
+test('setSpriteScale queues before load and forwards x and y to Phaser setScale', () => {
+  const {context, add} = runtime();
+  context.setSpriteScale('poster', 8);
+  const poster = add('poster');
+  assert.deepEqual(poster.scale, [8, 8]);
+  context.setSpriteScale('poster', 8, 6);
+  assert.deepEqual(poster.scale, [8, 6]);
 });

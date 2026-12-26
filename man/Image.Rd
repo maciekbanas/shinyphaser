@@ -17,6 +17,7 @@ PhaserGame$add_image() method.
 \item \href{#method-Image-stop_camera_follow}{\code{Image$stop_camera_follow()}}
 \item \href{#method-Image-set_scroll_factor}{\code{Image$set_scroll_factor()}}
 \item \href{#method-Image-set_depth}{\code{Image$set_depth()}}
+\item \href{#method-Image-set_scale}{\code{Image$set_scale()}}
 \item \href{#method-Image-click}{\code{Image$click()}}
 \item \href{#method-Image-clone}{\code{Image$clone()}}
 }
@@ -142,6 +143,30 @@ depth are rendered in front of objects with a smaller depth.
 \if{html}{\out{<div class="arguments">}}
 \describe{
 \item{\code{depth}}{Numeric. Phaser rendering depth.}
+}
+\if{html}{\out{</div>}}
+}
+\subsection{Returns}{
+This image object, invisibly, to support method chaining.
+}
+}
+\if{html}{\out{<hr>}}
+\if{html}{\out{<a id="method-Image-set_scale"></a>}}
+\if{latex}{\out{\hypertarget{method-Image-set_scale}{}}}
+\subsection{Method \code{set_scale()}}{
+Set the image's display scale. Calls made before the image
+loads are queued.
+\subsection{Usage}{
+\if{html}{\out{<div class="r">}}\preformatted{Image$set_scale(x, y = x)}\if{html}{\out{</div>}}
+}
+
+\subsection{Arguments}{
+\if{html}{\out{<div class="arguments">}}
+\describe{
+\item{\code{x}}{Numeric. Horizontal scale factor, or uniform scale factor when
+\code{y} is omitted.}
+
+\item{\code{y}}{Numeric. Vertical scale factor. Defaults to \code{x}.}
 }
 \if{html}{\out{</div>}}
 }
