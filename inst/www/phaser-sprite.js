@@ -42,6 +42,10 @@ function setSpriteDepth(name, depth) {
 function setSpriteScale(name, x, y = x) {
   withSprite(name, (sprite) => {
     sprite.setScale(x, y);
+    if (sprite.body &&
+        sprite.body.physicsType === Phaser.Physics.Arcade.STATIC_BODY) {
+      sprite.refreshBody();
+    }
   }, "setSpriteScale()");
 }
 

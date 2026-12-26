@@ -151,8 +151,7 @@ Sprite <- R6::R6Class(
       invisible(self)
     },
 
-    #' @description Set the sprite's display scale. Calls made before the sprite
-    #'   loads are queued.
+    #' @description Sets the sprite's display scale and scales its Arcade Physics collision body accordingly. To customize the collision body independently of the display size, use set_body_size() (available for dynamic sprites).
     #' @param x Numeric. Horizontal scale factor, or uniform scale factor when
     #'   `y` is omitted.
     #' @param y Numeric. Vertical scale factor. Defaults to `x`.
@@ -366,8 +365,8 @@ StaticSprite <- R6::R6Class(
       send_js(private, js)
       invisible(self)
     },
-    #' @description Set the static sprite's display scale. Calls made before
-    #'   the sprite loads are queued.
+    #' @description Sets the static sprite's display scale and updates its
+    #'   Arcade Physics collision body accordingly.
     #' @param x Numeric. Horizontal scale factor, or uniform scale factor when
     #'   `y` is omitted.
     #' @param y Numeric. Vertical scale factor. Defaults to `x`.

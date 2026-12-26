@@ -7,7 +7,8 @@ const vm = require('node:vm');
 
 function runtime() {
   const scene = {events: new EventEmitter()};
-  const context = vm.createContext({window: {}, scene, console});
+  const Phaser = {Physics: {Arcade: {DYNAMIC_BODY: 0, STATIC_BODY: 1}}};
+  const context = vm.createContext({window: {}, scene, console, Phaser});
   context.GameBridge = context.window.GameBridge = {};
   vm.runInContext(readFileSync(join(__dirname, '../../inst/www/phaser-sprite.js'), 'utf8'), context);
   function add(name) {
@@ -134,4 +135,17 @@ test('setSpriteScale queues before load and forwards x and y to Phaser setScale'
   assert.deepEqual(poster.scale, [8, 8]);
   context.setSpriteScale('poster', 8, 6);
   assert.deepEqual(poster.scale, [8, 6]);
+});
+
+test('setSpriteScale refreshes the collision body of static sprites only', () => {
+  const {context, add} = runtime();
+  const calls = [];
+  for (const [name, physicsType] of [['wall', 1], ['hero', 0]]) {
+    const sprite = add(name);
+    sprite.body = {physicsType};
+    sprite.setScale = (x, y) => calls.push([name, x, y]);
+    sprite.refreshBody = () => calls.push([name, 'refresh']);
+    context.setSpriteScale(name, 2);
+  }
+  assert.deepEqual(calls, [['wall', 2, 2], ['wall', 'refresh'], ['hero', 2, 2]]);
 });

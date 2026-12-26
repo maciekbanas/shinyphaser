@@ -291,8 +291,7 @@ This sprite object, invisibly, to support method chaining.
 \if{html}{\out{<a id="method-Sprite-set_scale"></a>}}
 \if{latex}{\out{\hypertarget{method-Sprite-set_scale}{}}}
 \subsection{Method \code{set_scale()}}{
-Set the sprite's display scale. Calls made before the sprite
-loads are queued.
+Sets the sprite's display scale and scales its Arcade Physics collision body accordingly. To customize the collision body independently of the display size, use set_body_size() (available for dynamic sprites).
 \subsection{Usage}{
 \if{html}{\out{<div class="r">}}\preformatted{Sprite$set_scale(x, y = x)}\if{html}{\out{</div>}}
 }

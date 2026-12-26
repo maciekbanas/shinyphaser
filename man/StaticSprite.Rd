@@ -158,8 +158,8 @@ This static sprite object, invisibly, to support method chaining.
 \if{html}{\out{<a id="method-StaticSprite-set_scale"></a>}}
 \if{latex}{\out{\hypertarget{method-StaticSprite-set_scale}{}}}
 \subsection{Method \code{set_scale()}}{
-Set the static sprite's display scale. Calls made before
-the sprite loads are queued.
+Sets the static sprite's display scale and updates its
+Arcade Physics collision body accordingly.
 \subsection{Usage}{
 \if{html}{\out{<div class="r">}}\preformatted{StaticSprite$set_scale(x, y = x)}\if{html}{\out{</div>}}
 }
