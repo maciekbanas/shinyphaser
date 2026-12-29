@@ -21,6 +21,8 @@ PhaserGame\$add_image() method.
 
 - [`Image$set_depth()`](#method-Image-set_depth)
 
+- [`Image$set_scale()`](#method-Image-set_scale)
+
 - [`Image$click()`](#method-Image-click)
 
 - [`Image$clone()`](#method-Image-clone)
@@ -165,6 +167,32 @@ rendered in front of objects with a smaller depth.
 - `depth`:
 
   Numeric. Phaser rendering depth.
+
+#### Returns
+
+This image object, invisibly, to support method chaining.
+
+------------------------------------------------------------------------
+
+### Method `set_scale()`
+
+Set the image's display scale. Calls made before the image loads are
+queued.
+
+#### Usage
+
+    Image$set_scale(x, y = x)
+
+#### Arguments
+
+- `x`:
+
+  Numeric. Horizontal scale factor, or uniform scale factor when `y` is
+  omitted.
+
+- `y`:
+
+  Numeric. Vertical scale factor. Defaults to `x`.
 
 #### Returns
 

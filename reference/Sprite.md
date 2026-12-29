@@ -31,6 +31,8 @@ PhaserGame\$add_sprite() method.
 
 - [`Sprite$set_depth()`](#method-Sprite-set_depth)
 
+- [`Sprite$set_scale()`](#method-Sprite-set_scale)
+
 - [`Sprite$set_body_size()`](#method-Sprite-set_body_size)
 
 - [`Sprite$set_depth_by_y()`](#method-Sprite-set_depth_by_y)
@@ -336,6 +338,33 @@ rendered in front of objects with a smaller depth.
 - `depth`:
 
   Numeric. Phaser rendering depth.
+
+#### Returns
+
+This sprite object, invisibly, to support method chaining.
+
+------------------------------------------------------------------------
+
+### Method `set_scale()`
+
+Sets the sprite's display scale and scales its Arcade Physics collision
+body accordingly. To customize the collision body independently of the
+display size, use set_body_size() (available for dynamic sprites).
+
+#### Usage
+
+    Sprite$set_scale(x, y = x)
+
+#### Arguments
+
+- `x`:
+
+  Numeric. Horizontal scale factor, or uniform scale factor when `y` is
+  omitted.
+
+- `y`:
+
+  Numeric. Vertical scale factor. Defaults to `x`.
 
 #### Returns
 

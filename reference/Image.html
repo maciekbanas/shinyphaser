@@ -9,7 +9,7 @@ PhaserGame$add_image() method."></head><body>
 
     <a class="navbar-brand me-2" href="../index.html">shinyphaser</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.2.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.2.0.9000</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -42,7 +42,7 @@ PhaserGame$add_image() method."></head><body>
   <main id="main" class="col-md-9"><div class="page-header">
 
       <h1>Image</h1>
-      <small class="dont-index">Source: <a href="https://github.com/maciekbanas/shinyphaser/blob/v0.2.0/R/images.R" class="external-link"><code>R/images.R</code></a></small>
+      <small class="dont-index">Source: <a href="https://github.com/maciekbanas/shinyphaser/blob/main/R/images.R" class="external-link"><code>R/images.R</code></a></small>
       <div class="d-none name"><code>Image.Rd</code></div>
     </div>
 
@@ -65,6 +65,7 @@ PhaserGame$add_image() method.</p>
 <li><p><a href="#method-Image-stop_camera_follow"><code>Image$stop_camera_follow()</code></a></p></li>
 <li><p><a href="#method-Image-set_scroll_factor"><code>Image$set_scroll_factor()</code></a></p></li>
 <li><p><a href="#method-Image-set_depth"><code>Image$set_depth()</code></a></p></li>
+<li><p><a href="#method-Image-set_scale"><code>Image$set_scale()</code></a></p></li>
 <li><p><a href="#method-Image-click"><code>Image$click()</code></a></p></li>
 <li><p><a href="#method-Image-clone"><code>Image$clone()</code></a></p></li>
 </ul></div><p></p><hr><a id="method-Image-new"></a><div class="section">
@@ -204,16 +205,42 @@ depth are rendered in front of objects with a smaller depth.</p><div class="sect
 <p>This image object, invisibly, to support method chaining.</p>
 </div>
 
-</div><p></p><hr><a id="method-Image-click"></a><div class="section">
-<h3 id="method-click-">Method <code>click()</code><a class="anchor" aria-label="anchor" href="#method-click-"></a></h3>
-<p>Add a click event listener to the image that triggers an R
-function when clicked.</p><div class="section">
+</div><p></p><hr><a id="method-Image-set_scale"></a><div class="section">
+<h3 id="method-set-scale-">Method <code>set_scale()</code><a class="anchor" aria-label="anchor" href="#method-set-scale-"></a></h3>
+<p>Set the image's display scale. Calls made before the image
+loads are queued.</p><div class="section">
 <h4 id="usage-7">Usage<a class="anchor" aria-label="anchor" href="#usage-7"></a></h4>
-<p></p><div class="r"><div class="sourceCode"><pre><code><span><span class="va">Image</span><span class="op">$</span><span class="fu">click</span><span class="op">(</span><span class="va">event_fun</span>, <span class="va">input</span><span class="op">)</span></span></code></pre></div><p></p></div>
+<p></p><div class="r"><div class="sourceCode"><pre><code><span><span class="va">Image</span><span class="op">$</span><span class="fu">set_scale</span><span class="op">(</span><span class="va">x</span>, y <span class="op">=</span> <span class="va">x</span><span class="op">)</span></span></code></pre></div><p></p></div>
 </div>
 
 <div class="section">
 <h4 id="arguments-4">Arguments<a class="anchor" aria-label="anchor" href="#arguments-4"></a></h4>
+<p></p><div class="arguments"><dl><dt><code>x</code></dt>
+<dd><p>Numeric. Horizontal scale factor, or uniform scale factor when
+<code>y</code> is omitted.</p></dd>
+
+
+<dt><code>y</code></dt>
+<dd><p>Numeric. Vertical scale factor. Defaults to <code>x</code>.</p></dd>
+
+
+</dl><p></p></div>
+</div>
+<div class="section">
+<h4 id="returns-1">Returns<a class="anchor" aria-label="anchor" href="#returns-1"></a></h4>
+<p>This image object, invisibly, to support method chaining.</p>
+</div>
+
+</div><p></p><hr><a id="method-Image-click"></a><div class="section">
+<h3 id="method-click-">Method <code>click()</code><a class="anchor" aria-label="anchor" href="#method-click-"></a></h3>
+<p>Add a click event listener to the image that triggers an R
+function when clicked.</p><div class="section">
+<h4 id="usage-8">Usage<a class="anchor" aria-label="anchor" href="#usage-8"></a></h4>
+<p></p><div class="r"><div class="sourceCode"><pre><code><span><span class="va">Image</span><span class="op">$</span><span class="fu">click</span><span class="op">(</span><span class="va">event_fun</span>, <span class="va">input</span><span class="op">)</span></span></code></pre></div><p></p></div>
+</div>
+
+<div class="section">
+<h4 id="arguments-5">Arguments<a class="anchor" aria-label="anchor" href="#arguments-5"></a></h4>
 <p></p><div class="arguments"><dl><dt><code>event_fun</code></dt>
 <dd><p>A function.</p></dd>
 
@@ -228,12 +255,12 @@ function when clicked.</p><div class="section">
 </div><p></p><hr><a id="method-Image-clone"></a><div class="section">
 <h3 id="method-clone-">Method <code>clone()</code><a class="anchor" aria-label="anchor" href="#method-clone-"></a></h3>
 <p>The objects of this class are cloneable with this method.</p><div class="section">
-<h4 id="usage-8">Usage<a class="anchor" aria-label="anchor" href="#usage-8"></a></h4>
+<h4 id="usage-9">Usage<a class="anchor" aria-label="anchor" href="#usage-9"></a></h4>
 <p></p><div class="r"><div class="sourceCode"><pre><code><span><span class="va">Image</span><span class="op">$</span><span class="fu">clone</span><span class="op">(</span>deep <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span></code></pre></div><p></p></div>
 </div>
 
 <div class="section">
-<h4 id="arguments-5">Arguments<a class="anchor" aria-label="anchor" href="#arguments-5"></a></h4>
+<h4 id="arguments-6">Arguments<a class="anchor" aria-label="anchor" href="#arguments-6"></a></h4>
 <p></p><div class="arguments"><dl><dt><code>deep</code></dt>
 <dd><p>Whether to make a deep clone.</p></dd>
 

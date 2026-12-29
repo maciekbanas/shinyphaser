@@ -7,16 +7,16 @@
 ## Citation
 
 Source:
-[`DESCRIPTION`](https://github.com/maciekbanas/shinyphaser/blob/v0.2.0/DESCRIPTION)
+[`DESCRIPTION`](https://github.com/maciekbanas/shinyphaser/blob/main/DESCRIPTION)
 
 Banas M (2026). *shinyphaser: An Interface to the 'Phaser.js' Game
-Framework*. R package version 0.2.0,
+Framework*. R package version 0.2.0.9000,
 <https://github.com/maciekbanas/shinyphaser>.
 
     @Manual{,
       title = {shinyphaser: An Interface to the 'Phaser.js' Game Framework},
       author = {Maciej Banas},
       year = {2026},
-      note = {R package version 0.2.0},
+      note = {R package version 0.2.0.9000},
       url = {https://github.com/maciekbanas/shinyphaser},
     }

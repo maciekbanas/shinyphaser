@@ -23,6 +23,8 @@ PhaserGame\$add_static_sprite() method.
 
 - [`StaticSprite$set_depth()`](#method-StaticSprite-set_depth)
 
+- [`StaticSprite$set_scale()`](#method-StaticSprite-set_scale)
+
 - [`StaticSprite$clone()`](#method-StaticSprite-clone)
 
 ------------------------------------------------------------------------
@@ -167,6 +169,32 @@ rendered in front of objects with a smaller depth.
 - `depth`:
 
   Numeric. Phaser rendering depth.
+
+#### Returns
+
+This static sprite object, invisibly, to support method chaining.
+
+------------------------------------------------------------------------
+
+### Method `set_scale()`
+
+Sets the static sprite's display scale and updates its Arcade Physics
+collision body accordingly.
+
+#### Usage
+
+    StaticSprite$set_scale(x, y = x)
+
+#### Arguments
+
+- `x`:
+
+  Numeric. Horizontal scale factor, or uniform scale factor when `y` is
+  omitted.
+
+- `y`:
+
+  Numeric. Vertical scale factor. Defaults to `x`.
 
 #### Returns
 
