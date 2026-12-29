@@ -2,6 +2,25 @@ send_js <- function(private, js) {
   private$session$sendCustomMessage("phaser", list(js = js))
 }
 
+validate_finite_number <- function(value, name) {
+  if (!is.numeric(value) || length(value) != 1L || !is.finite(value)) {
+    stop(name, " must be a finite number.", call. = FALSE)
+  }
+}
+
+send_set_scale <- function(private, self, x, y = x) {
+  validate_finite_number(x, "x")
+  validate_finite_number(y, "y")
+  js <- sprintf(
+    "setSpriteScale(%s, %s, %s);",
+    jsonlite::toJSON(private$name, auto_unbox = TRUE),
+    x,
+    y
+  )
+  send_js(private, js)
+  invisible(self)
+}
+
 phaser_event_target_json <- function(target) {
   if (is.null(target)) return("null")
   jsonlite::toJSON(target, auto_unbox = TRUE)

@@ -18,6 +18,7 @@ with PhaserGame$add_static_sprite() method.
 \item \href{#method-StaticSprite-stop_camera_follow}{\code{StaticSprite$stop_camera_follow()}}
 \item \href{#method-StaticSprite-set_scroll_factor}{\code{StaticSprite$set_scroll_factor()}}
 \item \href{#method-StaticSprite-set_depth}{\code{StaticSprite$set_depth()}}
+\item \href{#method-StaticSprite-set_scale}{\code{StaticSprite$set_scale()}}
 \item \href{#method-StaticSprite-clone}{\code{StaticSprite$clone()}}
 }
 }
@@ -146,6 +147,30 @@ larger depth are rendered in front of objects with a smaller depth.
 \if{html}{\out{<div class="arguments">}}
 \describe{
 \item{\code{depth}}{Numeric. Phaser rendering depth.}
+}
+\if{html}{\out{</div>}}
+}
+\subsection{Returns}{
+This static sprite object, invisibly, to support method chaining.
+}
+}
+\if{html}{\out{<hr>}}
+\if{html}{\out{<a id="method-StaticSprite-set_scale"></a>}}
+\if{latex}{\out{\hypertarget{method-StaticSprite-set_scale}{}}}
+\subsection{Method \code{set_scale()}}{
+Sets the static sprite's display scale and updates its
+Arcade Physics collision body accordingly.
+\subsection{Usage}{
+\if{html}{\out{<div class="r">}}\preformatted{StaticSprite$set_scale(x, y = x)}\if{html}{\out{</div>}}
+}
+
+\subsection{Arguments}{
+\if{html}{\out{<div class="arguments">}}
+\describe{
+\item{\code{x}}{Numeric. Horizontal scale factor, or uniform scale factor when
+\code{y} is omitted.}
+
+\item{\code{y}}{Numeric. Vertical scale factor. Defaults to \code{x}.}
 }
 \if{html}{\out{</div>}}
 }

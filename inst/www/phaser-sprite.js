@@ -39,6 +39,16 @@ function setSpriteDepth(name, depth) {
   }, "setSpriteDepth()");
 }
 
+function setSpriteScale(name, x, y = x) {
+  withSprite(name, (sprite) => {
+    sprite.setScale(x, y);
+    if (sprite.body &&
+        sprite.body.physicsType === Phaser.Physics.Arcade.STATIC_BODY) {
+      sprite.refreshBody();
+    }
+  }, "setSpriteScale()");
+}
+
 function setSpriteBodySize(name, width, height, offsetX, offsetY) {
   withSprite(name, (sprite) => {
     sprite.body.setSize(width, height, false);

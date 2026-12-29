@@ -1,3 +1,8 @@
+# shinyphaser (development version)
+
+* Added `set_scale()` to `Image`, `Sprite`, and `StaticSprite` objects. It
+  changes the display size and the collision body of sprites (#140).
+
 # shinyphaser 0.2.0
 
 This release makes games more responsive by separating browser actions from

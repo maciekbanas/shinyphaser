@@ -22,6 +22,7 @@ with PhaserGame$add_sprite() method.
 \item \href{#method-Sprite-stop_camera_follow}{\code{Sprite$stop_camera_follow()}}
 \item \href{#method-Sprite-set_scroll_factor}{\code{Sprite$set_scroll_factor()}}
 \item \href{#method-Sprite-set_depth}{\code{Sprite$set_depth()}}
+\item \href{#method-Sprite-set_scale}{\code{Sprite$set_scale()}}
 \item \href{#method-Sprite-set_body_size}{\code{Sprite$set_body_size()}}
 \item \href{#method-Sprite-set_depth_by_y}{\code{Sprite$set_depth_by_y()}}
 \item \href{#method-Sprite-set_velocity_x}{\code{Sprite$set_velocity_x()}}
@@ -279,6 +280,29 @@ depth are rendered in front of objects with a smaller depth.
 \if{html}{\out{<div class="arguments">}}
 \describe{
 \item{\code{depth}}{Numeric. Phaser rendering depth.}
+}
+\if{html}{\out{</div>}}
+}
+\subsection{Returns}{
+This sprite object, invisibly, to support method chaining.
+}
+}
+\if{html}{\out{<hr>}}
+\if{html}{\out{<a id="method-Sprite-set_scale"></a>}}
+\if{latex}{\out{\hypertarget{method-Sprite-set_scale}{}}}
+\subsection{Method \code{set_scale()}}{
+Sets the sprite's display scale and scales its Arcade Physics collision body accordingly. To customize the collision body independently of the display size, use set_body_size() (available for dynamic sprites).
+\subsection{Usage}{
+\if{html}{\out{<div class="r">}}\preformatted{Sprite$set_scale(x, y = x)}\if{html}{\out{</div>}}
+}
+
+\subsection{Arguments}{
+\if{html}{\out{<div class="arguments">}}
+\describe{
+\item{\code{x}}{Numeric. Horizontal scale factor, or uniform scale factor when
+\code{y} is omitted.}
+
+\item{\code{y}}{Numeric. Vertical scale factor. Defaults to \code{x}.}
 }
 \if{html}{\out{</div>}}
 }
