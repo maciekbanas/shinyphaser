@@ -20,50 +20,19 @@ ui <- shiny::tagList(
 )
 
 server <- function(input, output, session) {
-  state <- new.env(parent = emptyenv())
-  state$score <- 0
-  state$current_level <- 1
-  state$game_over <- FALSE
-  state$started <- FALSE
-  state$levels <- list()
-  state$collected <- list()
-  state$is_boosting <- FALSE
-
   base_speed <- 250
   boost_speed <- 650
   boost_duration <- 1
-
-  level_config <- list(
-    `1` = list(
-      apples = data.frame(x = c(250, 820, 700, 140, 480, 900), y = c(120, 180, 460, 520, 300, 80)),
-      attackers = 4,
-      enemy_name = "badger",
-      speed = c(30, 40, 50),
-      distance = c(80, 110, 120, 150)
-    ),
-    `2` = list(
-      apples = data.frame(x = c(120, 220, 340, 480, 620, 760, 860, 930, 520), y = c(90, 520, 200, 430, 100, 510, 260, 430, 300)),
-      attackers = 7,
-      enemy_name = "badger",
-      speed = c(45, 55, 65, 75),
-      distance = c(100, 130, 150, 180)
-    ),
-    `3` = list(
-      apples = data.frame(x = c(80, 180, 300, 420, 560, 700, 820, 940, 260, 640, 520), y = c(80, 240, 120, 500, 280, 460, 160, 340, 540, 90, 380)),
-      attackers = 9,
-      enemy_name = "fox",
-      speed = c(80, 95, 110, 125),
-      distance = c(120, 150, 190, 220)
-    )
-  )
+  game_over <- FALSE
+  collected <- character()
 
   game$set_shiny_session()
 
   grass <- game$add_image(
-    name = "grass", 
+    name = "grass",
     url = "hedgehog-assets/terrain/grass.png",
     x = 800,
-    y = 300   
+    y = 300
   )
   grass$set_scale(2)
 
@@ -74,194 +43,102 @@ server <- function(input, output, session) {
   hedgehog$set_scale(2)
   lapply(moves, function(move) {
     hedgehog$add_animation(
-      suffix = move, 
+      suffix = move,
       url = paste0("hedgehog-assets/sprites/hedgehog_", move, "_32.png"),
-      frame_width = 32, 
-      frame_height = 32, 
+      frame_width = 32,
+      frame_height = 32,
       frame_rate = 4
     )
   })
   lapply(moves, function(move) {
     hedgehog$add_animation(
-      suffix = paste0("run_", move), 
+      suffix = paste0("run_", move),
       url = paste0("hedgehog-assets/sprites/hedgehog_run_", move, "_32.png"),
       frame_width = 32,
       frame_height = 32,
       frame_rate = 8
     )
   })
-  
-  # Keep the same obstacles in play across all three levels.
+
   rocks <- game$add_static_group("rocks", "hedgehog-assets/obstacles/rock.png")
   rocks$create(320, 340, scale = 2)
   rocks$create(485, 150, scale = 2)
   rocks$create(715, 300, scale = 2)
   game$add_collider(object_one = "hedgehog", group = "rocks")
 
-  score_text <- game$add_text(text = "Level 1 score: 0", id = "score_text", x = 30, y = 30)
-
-  create_attackers <- function(prefix, n, enemy_name) {
-    lapply(seq_len(n), function(i) {
-      spawn_side <- sample(c("left", "right", "top", "bottom"), 1)
-      spawn_point <- switch(
-        spawn_side,
-        left = list(x = 20, y = sample(40:560, 1)),
-        right = list(x = 980, y = sample(40:560, 1)),
-        top = list(x = sample(40:960, 1), y = 20),
-        bottom = list(x = sample(40:960, 1), y = 580)
-      )
-
-      enemy_id <- paste0(prefix, i)
-      enemy <- game$add_sprite(
-        name = enemy_id,
-        url = paste0("hedgehog-assets/sprites/", enemy_name, "_move_left_50.png"),
-        x = spawn_point$x, 
-        y = spawn_point$y, 
-        frame_width = 50, 
-        frame_height = 50, 
-        frame_count = 1, 
-        frame_rate = 1
-      )
-      enemy$set_scale(2)
-      game$add_collider(object_one = enemy_id, group = "rocks")
-      lapply(moves, function(move) {
-        enemy$add_animation(
-          suffix = move, 
-          url = paste0("hedgehog-assets/sprites/", enemy_name, "_", move, "_50.png"),
-          frame_width = 50,
-          frame_height = 50, 
-          frame_rate = 4
-        )
-      })
-      enemy
-    })
+  apples <- game$add_static_group("apples", "hedgehog-assets/perks/apple_20.png")
+  positions <- data.frame(
+    x = c(250, 820, 700, 140, 480, 900),
+    y = c(120, 180, 460, 520, 300, 80)
+  )
+  total <- nrow(positions)
+  for (i in seq_len(total)) {
+    apples$create(positions$x[i], positions$y[i], scale = 2)
   }
 
-  add_enemy_overlap <- function(name, level_id, enemy_name) {
-    force(name)
-    force(level_id)
-    force(enemy_name)
-    game$add_overlap(
-      object_one = "hedgehog", 
-      object_two = name, 
-      server_action = function(event) {
-        if (!state$started || state$game_over || state$current_level != level_id) {
-          return(invisible(NULL))
-        }
-        state$game_over <- TRUE
-        shinyalert::shinyalert(
-          title = "Game over",
-          text = paste0("A ", enemy_name, " caught the hedgehog. Try again!"),
-          type = "error",
-          closeOnClickOutside = FALSE,
-          showCancelButton = FALSE,
-          callbackR = function(value) session$reload()
-        )
-      },
-      browser_action = browser_actions({
-        score_text$set("Game over!")
-      }), input = input
-    )
-  }
+  score_text <- game$add_text(
+    text = paste0("Apples: 0/", total), id = "score_text", x = 30, y = 30
+  )
 
-  pause_gameplay <- function(level_id = state$current_level) {
-    state$started <- FALSE
-    hedgehog$set_velocity_x(0)
-    hedgehog$set_velocity_y(0)
-
-    current <- state$levels[[as.character(level_id)]]
-    if (!is.null(current) && length(current$attackers) > 0) {
-      for (enemy in current$attackers) {
-        enemy$set_velocity_x(0)
-        enemy$set_velocity_y(0)
-      }
-    }
-  }
-
-
-  passed_level_alert <- function(level_id) {
+  finish_game <- function(won) {
+    if (game_over) return()
+    game_over <<- TRUE
+    session$sendCustomMessage("phaser", list(js = "scene.scene.pause();"))
     shinyalert::shinyalert(
-      title = paste("Level", level_id, "passed!"),
-      text = paste("Great! Click OK to move to level", level_id + 1, "."),
-      type = "success", closeOnClickOutside = FALSE, showCancelButton = FALSE,
-      callbackR = function(value) {
-        for (enemy in state$levels[[as.character(level_id)]]$attackers) enemy$destroy()
-        next_level <- level_id + 1
-        if (is.null(state$levels[[as.character(next_level)]])) {
-          state$levels[[as.character(next_level)]] <- init_level(next_level)
-        }
-        state$score <- 0
-        state$collected <- list()
-        state$current_level <- next_level
-        score_text$set(paste0("Level ", state$current_level, " score: 0"))
-      }
+      title = if (won) "You won!" else "Game over",
+      text = if (won) "You collected all the apples!" else "A badger caught you!",
+      type = if (won) "success" else "error",
+      confirmButtonText = "Play again",
+      closeOnClickOutside = FALSE,
+      callbackR = function(value) session$reload()
     )
   }
 
-  init_level <- function(level_id) {
-    shinyalert::shinyalert(
-      title = paste0("Welcome to level", level_id, "!"),
-      text = "Collect apples and avoid attackers. Finish all levels to win! Click OK to start.",
-      type = "info", closeOnClickOutside = FALSE, showCancelButton = FALSE,
-      callbackR = function(value) {
-        state$started <- TRUE
-        hedgehog$add_player_controls(directions = c("left", "right", "up", "down"), speed = base_speed)
-      }
-    )
-    cfg <- level_config[[as.character(level_id)]]
-    apples_group <- game$add_static_group(name = paste0("apples_lvl", level_id), url = "hedgehog-assets/perks/apple_20.png")
-    for (i in seq_len(nrow(cfg$apples))) {
-      apples_group$create(x = cfg$apples$x[i], y = cfg$apples$y[i], scale = 2)
+  game$add_overlap(
+    object_one = "hedgehog", group = "apples", input = input,
+    browser_action = browser_actions({ apples$disable() }),
+    server_action = function(evt) {
+      key <- paste(evt$x2, evt$y2)
+      if (game_over || key %in% collected) return()
+      collected <<- c(collected, key)
+      score_text$set(paste0("Apples: ", length(collected), "/", total))
+      if (length(collected) == total) finish_game(TRUE)
     }
+  )
 
-    attackers <- create_attackers(paste0("attacker_lvl", level_id, "_"), cfg$attackers, cfg$enemy_name)
-    for (i in seq_along(attackers)) add_enemy_overlap(paste0("attacker_lvl", level_id, "_", i), level_id, cfg$enemy_name)
-
+  spawns <- data.frame(x = c(420, 650, 950, 950), y = c(550, 80, 240, 550))
+  badgers <- lapply(seq_len(nrow(spawns)), function(i) {
+    name <- paste0("badger_", i)
+    badger <- game$add_sprite(
+      name = name, url = "hedgehog-assets/sprites/badger_move_left_50.png",
+      x = spawns$x[i], y = spawns$y[i],
+      frame_width = 50, frame_height = 50, frame_count = 1, frame_rate = 1
+    )
+    badger$set_scale(2)
+    for (move in moves) {
+      badger$add_animation(
+        suffix = move,
+        url = paste0("hedgehog-assets/sprites/badger_", move, "_50.png"),
+        frame_width = 50, frame_height = 50, frame_rate = 4
+      )
+    }
+    game$add_collider(object_one = name, group = "rocks")
     game$add_overlap(
-      object_one = "hedgehog", 
-      group = paste0("apples_lvl", level_id), 
-      server_action = function(evt) {
-        if (!state$started || state$current_level != level_id || state$game_over) {
-          return(invisible(NULL))
-        }
+      object_one = "hedgehog", object_two = name, input = input,
+      server_action = function(evt) finish_game(FALSE)
+    )
+    badger
+  })
 
-        apple_key <- paste(evt$x2, evt$y2, sep = ":")
-        if (isTRUE(state$collected[[apple_key]])) return(invisible(NULL))
-        state$collected[[apple_key]] <- TRUE
-        state$score <- state$score + 1
-        score_text$set(paste0("Level ", level_id, " score: ", state$score))
-
-        if (state$score >= nrow(cfg$apples)) {
-          pause_gameplay(level_id)
-          if (level_id < length(level_config)) {
-            passed_level_alert(level_id)
-          } else {
-            shinyalert::shinyalert(
-              title = "You won!",
-              text = "Great job! You finished all levels and collected all apples.",
-              type = "success",
-              closeOnClickOutside = FALSE,
-              showCancelButton = FALSE,
-              callbackR = function(value) session$reload()
-            )
-          }
-        }
-      },
-      browser_action = browser_actions({
-        score_text$set(paste0("Level ", level_id, ": apple collected!"))
-        apples_group$disable()
-    }), input = input)
-
-    list(apples = apples_group, attackers = attackers)
-  }
-
-
+  hedgehog$add_player_controls(
+    directions = c("left", "right", "up", "down"), speed = base_speed
+  )
   boost_cooldown <- game$add_cooldown("hedgehog_boost", boost_duration * 1000)
   game$add_control("Space", browser_action = browser_actions({
     if (boost_cooldown$ready()) {
       boost_cooldown$trigger()
-    hedgehog$play_animation("hedgehog_run", duration = boost_duration * 1000)
-    hedgehog$add_player_controls(directions = c("left", "right", "up", "down"), speed = boost_speed)
+      hedgehog$play_animation("hedgehog_run", duration = boost_duration * 1000)
+      hedgehog$add_player_controls(directions = c("left", "right", "up", "down"), speed = boost_speed)
       game$after(boost_duration * 1000, {
         hedgehog$add_player_controls(
           directions = c("left", "right", "up", "down"),
@@ -271,27 +148,18 @@ server <- function(input, output, session) {
     }
   }), input = input)
 
-  state$levels[["1"]] <- init_level(1)
-
   shiny::observe({
+    if (game_over) return()
     shiny::invalidateLater(700, session)
-    if (state$game_over || !state$started) return(invisible(NULL))
-
-    current <- state$levels[[as.character(state$current_level)]]
-    if (is.null(current) || length(current$attackers) == 0) return(invisible(NULL))
-    attackers <- current$attackers
-    cfg <- level_config[[as.character(state$current_level)]]
-    for (enemy in attackers) {
+    for (badger in badgers) {
       dir <- sample(list(c(-1, 0), c(1, 0), c(0, -1), c(0, 1)), 1)[[1]]
-      enemy$set_in_motion(
-        dir_x = dir[1], 
-        dir_y = dir[2], 
-        speed = sample(cfg$speed, 1), 
-        distance = sample(cfg$distance, 1), 
-        lag = 0
+      badger$set_in_motion(
+        dir_x = dir[1], dir_y = dir[2],
+        speed = sample(c(30, 40, 50), 1),
+        distance = sample(c(80, 110, 120, 150), 1), lag = 0
       )
     }
-  })  
+  })
 }
 
 shiny::shinyApp(ui, server)

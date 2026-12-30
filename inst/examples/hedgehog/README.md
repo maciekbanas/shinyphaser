@@ -1,7 +1,8 @@
 # Hedgehog
 
-Collect apples, avoid enemies, and finish three levels. Move with the arrow
-keys; press Space for a short speed boost. Requires `shinyalert` in addition
+Collect all six apples to win. Avoid the badgers and steer around rocks.
+Move with the arrow keys and press Space for a short speed boost.
+Choose **Play again** after a win or loss. Requires `shinyalert` in addition
 to shinyphaser's dependencies.
 
 From the repository root, after installing shinyphaser:

@@ -81,8 +81,7 @@ runner**](https://maciekbanas.github.io/shinyphaser/articles/geometry-dash.html)
 
 Three games are included in `inst/examples`, each with its own assets:
 
-- **Hedgehog**: collect apples, avoid enemies, and progress through
-  three levels. [Play
+- **Hedgehog**: collect all six apples while avoiding badgers. [Play
   online](https://maciekbanas.shinyapps.io/hedgehog).
 - **Geometry Dash**: jump over spikes in a one-button runner and reach
   the finish.

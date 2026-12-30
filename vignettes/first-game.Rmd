@@ -22,6 +22,10 @@ This vignette walks through a minimal **shinyphaser** game where a hedgehog:
 - collides with rocks,
 - avoids enemy sprites.
 
+The bundled `hedgehog` example uses these mechanics in a short game. Collect
+all six apples to win. A badger catching you ends the game. Choose **Play again**
+to start over.
+
 ## 1) Basic app structure
 
 A shinyphaser game lives inside a regular Shiny app.
@@ -409,7 +413,7 @@ knitr::include_graphics("assets/first_game_6_overlap.gif")
 ## 7) Add collision with other objects (rocks)
 
 Use collision when objects should block each other.
-Unlike overlap (collect-and-pass-through), collision adds physical blocking. We enable terrain collision for the hedgehog, create a `rocks` static group, and then attach `add_collider()` so the player cannot walk through rocks. This gives the level real navigation constraints: apples are pickups, rocks are barriers.
+Unlike overlap (collect-and-pass-through), collision adds physical blocking. We enable terrain collision for the hedgehog, create a `rocks` static group, and then attach `add_collider()` so the player cannot walk through rocks. The hedgehog can collect apples but must steer around rocks.
 
 ```{r eval=FALSE}
 game$enable_terrain_collision("hedgehog")
