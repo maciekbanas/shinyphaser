@@ -20,9 +20,19 @@ function addGroupAnimation(groupName, suffix, url, w, h, totalFrames, rate) {
   scene.load.start();
 }
 
-function addToGroup(groupName, x, y) {
-  const sprite = scene[groupName].create(x, y, groupName);
-  playTypeAnim(sprite, groupName, "idle");
+function addToGroup(groupName, x, y, scale = 1) {
+  const group = scene[groupName];
+  const create = () => {
+    const sprite = group.create(x, y, groupName);
+    sprite.setScale(scale);
+    playTypeAnim(sprite, groupName, "idle");
+  };
+  // addGroupAnimation registers the animation on loader completion.
+  if (!scene.textures.exists(groupName) && scene.load.isLoading()) {
+    scene.load.once('complete', create);
+  } else {
+    create();
+  }
 }
 
 function addStaticGroup(name, url) {
