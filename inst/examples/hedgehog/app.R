@@ -157,12 +157,13 @@ server <- function(input, output, session) {
     }
   )
 
+  badger_speed <- 50
   spawns <- data.frame(
     animal = c("badger", "badger", "badger", "fox", "fox"),
-    x = c(490, 1120, 2650, 2070, 1060),
+    x = c(490, 1120, 2650, 2070, 2250),
     y = c(610, 1120, 550, 1000, 230)
   )
-  enemies <- lapply(seq_len(nrow(spawns)), function(i) {
+  lapply(seq_len(nrow(spawns)), function(i) {
     animal <- spawns$animal[i]
     name <- paste0(animal, "_", i)
     sprite_url <- function(move) {
@@ -173,8 +174,8 @@ server <- function(input, output, session) {
       x = spawns$x[i], y = spawns$y[i],
       frame_width = 50, frame_height = 50, frame_count = 1, frame_rate = 1
     )
-    # A fox approaching horizontally must overlap the shorter hedgehog.
-    place_animal(enemy, name, 50, body_height = if (animal == "fox") 12 else 8)
+    # An enemy approaching horizontally must overlap the shorter hedgehog.
+    place_animal(enemy, name, 50, body_height = 12)
     for (move in moves) {
       enemy$add_animation(
         suffix = move,
@@ -187,15 +188,12 @@ server <- function(input, output, session) {
       object_one = "hedgehog", object_two = name, input = input,
       server_action = function(evt) finish_game(FALSE, animal)
     )
-    if (animal == "fox") {
-      enemy$start_approach_on_sight(
-        "hedgehog", sight_range = 240, speed = 85, distance = 45,
-        check_interval = 100, wander_interval = 1500
-      )
-    }
-    enemy
+    enemy$start_approach_on_sight(
+      "hedgehog", sight_range = 240,
+      speed = if (animal == "fox") 2 * badger_speed else badger_speed,
+      distance = 45, check_interval = 100, wander_interval = 1500
+    )
   })
-  badgers <- enemies[spawns$animal == "badger"]
 
   hedgehog$add_player_controls(
     directions = c("left", "right", "up", "down"), speed = base_speed
@@ -214,19 +212,6 @@ server <- function(input, output, session) {
       })
     }
   }), input = input)
-
-  shiny::observe({
-    if (game_over) return()
-    shiny::invalidateLater(700, session)
-    for (enemy in badgers) {
-      dir <- sample(list(c(-1, 0), c(1, 0), c(0, -1), c(0, 1)), 1)[[1]]
-      enemy$set_in_motion(
-        dir_x = dir[1], dir_y = dir[2],
-        speed = sample(c(30, 40, 50), 1),
-        distance = sample(c(80, 110, 120, 150), 1), lag = 0
-      )
-    }
-  })
 }
 
 shiny::shinyApp(ui, server)

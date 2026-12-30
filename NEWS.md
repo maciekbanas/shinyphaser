@@ -11,7 +11,8 @@
 * Static group members now wait for their image to load.
 * Collect all six apples to win the hedgehog example. The camera follows
   the hedgehog across a tiled meadow with rocks, three badgers and two foxes.
-  Foxes chase the hedgehog when it comes within 240 pixels.
+  Both species chase the hedgehog within 240 pixels. Foxes move twice as
+  fast as badgers.
   Animals can walk behind trees and bushes, but their bases block movement.
 
 # shinyphaser 0.2.0
