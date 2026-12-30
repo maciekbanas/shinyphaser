@@ -32,7 +32,7 @@ server <- function(input, output, session) {
   game$set_world_bounds(3200, 1600)
   game$add_map(
     map_key = "meadow", map_url = paste0(terrain, "meadow.json"),
-    tileset_urls = paste0(terrain, "mushroom_swamps_grass_", 1:5, ".png"),
+    tileset_urls = paste0(terrain, "grass_", 1:5, ".png"),
     tileset_names = paste0("grass_", 1:5), layer_name = "terrain"
   )
 

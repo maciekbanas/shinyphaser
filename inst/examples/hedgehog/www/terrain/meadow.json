@@ -43,7 +43,7 @@
     {
       "firstgid": 1,
       "name": "grass_1",
-      "image": "mushroom_swamps_grass_1.png",
+      "image": "grass_1.png",
       "tilewidth": 100,
       "tileheight": 100,
       "imagewidth": 100,
@@ -55,7 +55,7 @@
     {
       "firstgid": 2,
       "name": "grass_2",
-      "image": "mushroom_swamps_grass_2.png",
+      "image": "grass_2.png",
       "tilewidth": 100,
       "tileheight": 100,
       "imagewidth": 100,
@@ -67,7 +67,7 @@
     {
       "firstgid": 3,
       "name": "grass_3",
-      "image": "mushroom_swamps_grass_3.png",
+      "image": "grass_3.png",
       "tilewidth": 100,
       "tileheight": 100,
       "imagewidth": 100,
@@ -79,7 +79,7 @@
     {
       "firstgid": 4,
       "name": "grass_4",
-      "image": "mushroom_swamps_grass_4.png",
+      "image": "grass_4.png",
       "tilewidth": 100,
       "tileheight": 100,
       "imagewidth": 100,
@@ -91,7 +91,7 @@
     {
       "firstgid": 5,
       "name": "grass_5",
-      "image": "mushroom_swamps_grass_5.png",
+      "image": "grass_5.png",
       "tilewidth": 100,
       "tileheight": 100,
       "imagewidth": 100,

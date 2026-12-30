@@ -1,5 +1,6 @@
 # shinyphaser (development version)
 
+* Removed the bundled Swamps RPG example. Its gameplay APIs remain available.
 * Added `set_scale()` to `Image`, `Sprite`, and `StaticSprite` objects. It
   changes the display size and the collision body of sprites (#140).
 * The hedgehog example and first-game tutorial now use `set_scale(2)` to

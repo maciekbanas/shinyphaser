@@ -1,9 +1,3 @@
-read_swamps_rpg_example <- function() {
-  example_dir <- system.file("examples", "swamps_rpg", package = "shinyphaser")
-  files <- list.files(example_dir, pattern = "[.]R$", recursive = TRUE, full.names = TRUE)
-  unlist(lapply(files, readLines, warn = FALSE), use.names = FALSE)
-}
-
 make_mock_session <- function() {
   msgs <- list()
   env <- new.env(parent = emptyenv())
@@ -257,7 +251,7 @@ test_that("activate_map serializes realm object arguments as arrays", {
     "castle", player_name = "hero", x = 700, y = 500,
     visible_objects = "blacksmith", hidden_objects = "dead_tree"
   )
-  game$activate_map("mushroom_swamps", visible_objects = character())
+  game$activate_map("meadow", visible_objects = character())
 
   msgs <- vapply(session$get_messages(), function(m) m$message$js, character(1))
   expect_true(any(grepl(
@@ -265,7 +259,7 @@ test_that("activate_map serializes realm object arguments as arrays", {
     msgs, fixed = TRUE
   )))
   expect_true(any(grepl(
-    'activateMap("mushroom_swamps", null, null, null, [], []);',
+    'activateMap("meadow", null, null, null, [], []);',
     msgs, fixed = TRUE
   )))
 })
@@ -538,7 +532,6 @@ test_that("sight approach does not restart active movement or hide alerts", {
 test_that("recent movement selects four-way directional attack animations", {
   game_js <- readLines(system.file("www", "phaser-game.js", package = "shinyphaser"), warn = FALSE)
   sprite_js <- readLines(system.file("www", "phaser-sprite.js", package = "shinyphaser"), warn = FALSE)
-  example <- read_swamps_rpg_example()
 
   expect_true(any(grepl("GameBridge.directionalAttackMemory = 1500", game_js, fixed = TRUE)))
   expect_true(any(grepl('rememberMovementDirection(sprite, "left", time)', game_js, fixed = TRUE)))
@@ -600,15 +593,11 @@ test_that("Arcade world gravity is configurable", {
   expect_true(any(grepl("gravity: {", game_js, fixed = TRUE)))
 })
 
-test_that("saved games use Phaser snapshots and server disk persistence", {
+test_that("Phaser snapshots capture game state and restore body positions", {
   game_js <- readLines(system.file("www", "phaser-game.js", package = "shinyphaser"), warn = FALSE)
-  example <- read_swamps_rpg_example()
 
   expect_true(any(grepl("function capturePhaserGameState", game_js, fixed = TRUE)))
   expect_true(any(grepl("object.body.reset(saved.x, saved.y)", game_js, fixed = TRUE)))
-  expect_false(any(grepl("localStorage", example, fixed = TRUE)))
-  expect_true(any(grepl('game$save_game(', example, fixed = TRUE)))
-  expect_true(any(grepl('game$load_game("progress"', example, fixed = TRUE)))
 })
 
 test_that("save file helpers replace named JSON records", {
