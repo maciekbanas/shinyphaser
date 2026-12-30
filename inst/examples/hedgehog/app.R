@@ -28,18 +28,14 @@ server <- function(input, output, session) {
 
   game$set_shiny_session()
 
-  # Match the world to the 1600 x 800 grass image at double size.
+  terrain <- "hedgehog-assets/terrain/"
   game$set_world_bounds(3200, 1600)
-  grass <- game$add_image(
-    name = "grass",
-    url = "hedgehog-assets/terrain/grass.png",
-    x = 1600,
-    y = 800
+  game$add_map(
+    map_key = "meadow", map_url = paste0(terrain, "meadow.json"),
+    tileset_urls = paste0(terrain, "mushroom_swamps_grass_", 1:5, ".png"),
+    tileset_names = paste0("grass_", 1:5), layer_name = "terrain"
   )
-  grass$set_scale(2)
-  grass$set_depth(-10)
 
-  # Draw bushes above the grass and behind the animals and pickups.
   bushes <- data.frame(
     x = c(110, 190, 610, 1000, 1370, 1520, 1920, 2010, 2640, 3070,
           150, 570, 760, 1170, 1430, 1810, 2170, 2470, 2800, 3080,
@@ -48,21 +44,44 @@ server <- function(input, output, session) {
           560, 770, 630,  610,  760,  640,  490,  880,  750,  650,
          1330, 1460, 1410,  980, 1240, 1440, 1180, 1100, 1140, 1510)
   )
-  for (i in seq_len(nrow(bushes))) {
-    variant <- (i - 1) %% 3 + 1
-    bush <- game$add_image(
-      name = paste0("bush_", i),
-      url = paste0("hedgehog-assets/terrain/bush_", variant, ".png"),
-      x = bushes$x[i], y = bushes$y[i]
-    )
-    bush$set_depth(-5)
+  trees <- data.frame(
+    x = c(540, 1230, 1800, 2950, 350, 920, 1420, 2200, 2670),
+    base_y = c(550, 480, 535, 610, 1240, 1050, 1500, 1050, 1450)
+  )
+
+  # Only the base is solid. Animals can walk behind the foliage.
+  add_plant <- function(name, asset, x, base_y, height, width, thickness) {
+    art <- game$add_image(name, paste0(terrain, asset, ".png"), x, base_y - height / 2)
+    art$set_depth(base_y)
+    footprint <- paste0(name, "_footprint")
+    game$add_collision_rectangle(footprint, x, base_y - thickness / 2, width, thickness)
+    footprint
+  }
+
+  footprints <- c(
+    vapply(seq_len(nrow(bushes)), function(i) {
+      variant <- (i - 1) %% 3 + 1
+      add_plant(paste0("bush_", i), paste0("bush_", variant),
+                bushes$x[i], bushes$y[i] + 50, 100, c(64, 70, 60)[variant], 20)
+    }, character(1)),
+    vapply(seq_len(nrow(trees)), function(i) {
+      add_plant(paste0("tree_", i), "tree_1", trees$x[i], trees$base_y[i], 400, 64, 24)
+    }, character(1))
+  )
+
+  # Body sizes use unscaled frames. Depth uses the feet in world pixels.
+  place_animal <- function(sprite, name, size) {
+    sprite$set_scale(2)
+    sprite$set_body_size(size / 2, 8, offset_x = size / 4, offset_y = size - 10)
+    sprite$set_depth_by_y(offset = size - 4)
+    for (footprint in footprints) game$add_collider(name, footprint)
   }
 
   hedgehog <- game$add_sprite(
     name = "hedgehog", url = "hedgehog-assets/sprites/hedgehog_32.png",
     x = 800, y = 440, frame_width = 32, frame_height = 32, frame_count = 5, frame_rate = 6
   )
-  hedgehog$set_scale(2)
+  place_animal(hedgehog, "hedgehog", 32)
   hedgehog$follow_camera()
   lapply(moves, function(move) {
     hedgehog$add_animation(
@@ -108,7 +127,7 @@ server <- function(input, output, session) {
   )
 
   score_text$set_scroll_factor(0)
-  score_text$set_depth(100)
+  score_text$set_depth(2000)
 
   finish_game <- function(won, animal = NULL) {
     if (game_over) return()
@@ -152,7 +171,7 @@ server <- function(input, output, session) {
       x = spawns$x[i], y = spawns$y[i],
       frame_width = 50, frame_height = 50, frame_count = 1, frame_rate = 1
     )
-    enemy$set_scale(2)
+    place_animal(enemy, name, 50)
     for (move in moves) {
       enemy$add_animation(
         suffix = move,

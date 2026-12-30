@@ -3,13 +3,14 @@
 * Added `set_scale()` to `Image`, `Sprite`, and `StaticSprite` objects. It
   changes the display size and the collision body of sprites (#140).
 * The hedgehog example and first-game tutorial now use `set_scale(2)` to
-  double the width and height of the grass, hedgehog, and enemies.
+  double the width and height of the hedgehog and enemies.
 * `Group$create()` and `StaticGroup$create()` accept a positive `scale`
   argument that defaults to 1. The hedgehog example uses it to double
   the apples and their pickup areas.
 * Static group members now wait for their image to load.
 * Collect all six apples to win the hedgehog example. The camera follows
-  the hedgehog across a larger meadow with rocks, three badgers and a fox.
+  the hedgehog across a tiled meadow with rocks, three badgers and a fox.
+  Animals can walk behind trees and bushes, but their bases block movement.
 
 # shinyphaser 0.2.0
 
