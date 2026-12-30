@@ -8,6 +8,7 @@
   argument that defaults to 1. The hedgehog example uses it to double
   the apples and their pickup areas.
 * Static group members now wait for their image to load.
+* Three rocks in the hedgehog example block the player and attackers on all levels.
 
 # shinyphaser 0.2.0
 

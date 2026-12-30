@@ -91,6 +91,13 @@ server <- function(input, output, session) {
     )
   })
   
+  # Keep the same obstacles in play across all three levels.
+  rocks <- game$add_static_group("rocks", "hedgehog-assets/obstacles/rock.png")
+  rocks$create(320, 340, scale = 2)
+  rocks$create(485, 150, scale = 2)
+  rocks$create(715, 300, scale = 2)
+  game$add_collider(object_one = "hedgehog", group = "rocks")
+
   score_text <- game$add_text(text = "Level 1 score: 0", id = "score_text", x = 30, y = 30)
 
   create_attackers <- function(prefix, n, enemy_name) {
@@ -104,8 +111,9 @@ server <- function(input, output, session) {
         bottom = list(x = sample(40:960, 1), y = 580)
       )
 
+      enemy_id <- paste0(prefix, i)
       enemy <- game$add_sprite(
-        name = paste0(prefix, i), 
+        name = enemy_id,
         url = paste0("hedgehog-assets/sprites/", enemy_name, "_move_left_50.png"),
         x = spawn_point$x, 
         y = spawn_point$y, 
@@ -115,6 +123,7 @@ server <- function(input, output, session) {
         frame_rate = 1
       )
       enemy$set_scale(2)
+      game$add_collider(object_one = enemy_id, group = "rocks")
       lapply(moves, function(move) {
         enemy$add_animation(
           suffix = move, 
