@@ -4,6 +4,9 @@
   changes the display size and the collision body of sprites (#140).
 * The hedgehog example and first-game tutorial now use `set_scale(2)` to
   double the width and height of the grass, hedgehog, and enemies.
+* `StaticGroup$create()` now waits for the image to load and accepts a
+  `scale` argument. The hedgehog example uses it to double the apples
+  and their pickup areas.
 
 # shinyphaser 0.2.0
 

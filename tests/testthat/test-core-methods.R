@@ -63,11 +63,15 @@ test_that("Group and StaticGroup methods send expected JS", {
 
   sg <- StaticGroup$new("obstacles", "box.png", session = session)
   sg$create(5, 6)
+  sg$create(7, 8, scale = 2)
+  expect_error(sg$create(7, 8, scale = 0), "positive")
   sg$hide()
   sg$show()
   sg$disable(list(x2 = 5, y2 = 6))
 
   msgs <- vapply(session$get_messages(), function(m) m$message$js, character(1))
+  expect_true("addToStaticGroup('obstacles', 5, 6, 1);" %in% msgs)
+  expect_true("addToStaticGroup('obstacles', 7, 8, 2);" %in% msgs)
   expect_true(any(grepl("addGroup\\('enemies'\\);", msgs)))
   expect_true(any(grepl("addGroupAnimation\\('enemies','walk','enemy.png',16,16,4,10\\);", msgs)))
   expect_true(any(grepl("addToGroup\\('enemies', 50, 60\\);", msgs)))

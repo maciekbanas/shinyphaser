@@ -201,7 +201,9 @@ server <- function(input, output, session) {
     )
     cfg <- level_config[[as.character(level_id)]]
     apples_group <- game$add_static_group(name = paste0("apples_lvl", level_id), url = "hedgehog-assets/perks/apple_20.png")
-    for (i in seq_len(nrow(cfg$apples))) apples_group$create(x = cfg$apples$x[i], y = cfg$apples$y[i])
+    for (i in seq_len(nrow(cfg$apples))) {
+      apples_group$create(x = cfg$apples$x[i], y = cfg$apples$y[i], scale = 2)
+    }
 
     attackers <- create_attackers(paste0("attacker_lvl", level_id, "_"), cfg$attackers, cfg$enemy_name)
     for (i in seq_along(attackers)) add_enemy_overlap(paste0("attacker_lvl", level_id, "_", i), level_id, cfg$enemy_name)

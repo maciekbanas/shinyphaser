@@ -86,10 +86,13 @@ StaticGroup <- R6::R6Class(
     #' @description Create one static group member at a coordinate.
     #' @param x Numeric. X-coordinate in pixels.
     #' @param y Numeric. Y-coordinate in pixels.
-    create = function(x, y) {
+    #' @param scale Numeric. Multiplier for both image and collision body dimensions.
+    create = function(x, y, scale = 1) {
+      validate_finite_number(scale, "scale")
+      if (scale <= 0) stop("scale must be positive.", call. = FALSE)
       js <- sprintf(
-        "addToGroup('%s', %d, %d);",
-        private$name, x, y
+        "addToStaticGroup('%s', %d, %d, %s);",
+        private$name, x, y, scale
       )
       send_js(private, js)
     },

@@ -581,8 +581,9 @@ enemy$set_scale(2)
 ```
 
 The grass extends beyond the canvas, so only part of it is visible.
-The apples and rocks keep their original size because `StaticGroup`
-doesn't have a `set_scale()` method.
+For static groups, pass `scale = 2` when creating each apple, as in
+`apples$create(260, 140, scale = 2)`. This doubles the 20 × 20 pixel apple
+and its pickup area to 40 × 40 pixels. The rocks use the default scale of 1.
 
 ## 9) Full minimal app
 
@@ -645,9 +646,9 @@ server <- function(input, output, session) {
   score <- reactiveVal(0)
   apples <- game$add_static_group("apples", "hedgehog-assets/perks/apple_20.png")
 
-  apples$create(260, 140)
-  apples$create(640, 180)
-  apples$create(730, 390)
+  apples$create(260, 140, scale = 2)
+  apples$create(640, 180, scale = 2)
+  apples$create(730, 390, scale = 2)
 
   rocks <- game$add_static_group(
     name = "rocks",
