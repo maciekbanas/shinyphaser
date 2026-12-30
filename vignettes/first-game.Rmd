@@ -23,8 +23,11 @@ This vignette walks through a minimal **shinyphaser** game where a hedgehog:
 - avoids enemy sprites.
 
 The bundled `hedgehog` example uses these mechanics in a short game. Collect
-all six apples to win. If a badger or the fox catches you, the game ends.
+all six apples to win. If a badger or a fox catches you, the game ends.
 Choose **Play again** to start over.
+
+The two foxes use `start_approach_on_sight()` to chase the hedgehog within
+240 pixels. The badgers continue to wander.
 
 The example uses a tiled meadow and a camera that follows the hedgehog.
 Each tree and bush has a small `add_collision_rectangle()` at its base.

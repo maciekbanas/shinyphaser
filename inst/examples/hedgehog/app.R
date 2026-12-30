@@ -70,9 +70,11 @@ server <- function(input, output, session) {
   )
 
   # Body sizes use unscaled frames. Depth uses the feet in world pixels.
-  place_animal <- function(sprite, name, size) {
+  place_animal <- function(sprite, name, size, body_height = 8) {
     sprite$set_scale(2)
-    sprite$set_body_size(size / 2, 8, offset_x = size / 4, offset_y = size - 10)
+    # Keep the feet anchored as the body height changes.
+    sprite$set_body_size(size / 2, body_height, offset_x = size / 4,
+                         offset_y = size - 2 - body_height)
     sprite$set_depth_by_y(offset = size - 4)
     for (footprint in footprints) game$add_collider(name, footprint)
   }
@@ -156,9 +158,9 @@ server <- function(input, output, session) {
   )
 
   spawns <- data.frame(
-    animal = c("badger", "badger", "badger", "fox"),
-    x = c(490, 1120, 2650, 2070),
-    y = c(610, 1120, 550, 1000)
+    animal = c("badger", "badger", "badger", "fox", "fox"),
+    x = c(490, 1120, 2650, 2070, 1060),
+    y = c(610, 1120, 550, 1000, 230)
   )
   enemies <- lapply(seq_len(nrow(spawns)), function(i) {
     animal <- spawns$animal[i]
@@ -171,7 +173,8 @@ server <- function(input, output, session) {
       x = spawns$x[i], y = spawns$y[i],
       frame_width = 50, frame_height = 50, frame_count = 1, frame_rate = 1
     )
-    place_animal(enemy, name, 50)
+    # A fox approaching horizontally must overlap the shorter hedgehog.
+    place_animal(enemy, name, 50, body_height = if (animal == "fox") 12 else 8)
     for (move in moves) {
       enemy$add_animation(
         suffix = move,
@@ -184,8 +187,15 @@ server <- function(input, output, session) {
       object_one = "hedgehog", object_two = name, input = input,
       server_action = function(evt) finish_game(FALSE, animal)
     )
+    if (animal == "fox") {
+      enemy$start_approach_on_sight(
+        "hedgehog", sight_range = 240, speed = 85, distance = 45,
+        check_interval = 100, wander_interval = 1500
+      )
+    }
     enemy
   })
+  badgers <- enemies[spawns$animal == "badger"]
 
   hedgehog$add_player_controls(
     directions = c("left", "right", "up", "down"), speed = base_speed
@@ -208,7 +218,7 @@ server <- function(input, output, session) {
   shiny::observe({
     if (game_over) return()
     shiny::invalidateLater(700, session)
-    for (enemy in enemies) {
+    for (enemy in badgers) {
       dir <- sample(list(c(-1, 0), c(1, 0), c(0, -1), c(0, 1)), 1)[[1]]
       enemy$set_in_motion(
         dir_x = dir[1], dir_y = dir[2],

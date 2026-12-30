@@ -9,7 +9,8 @@
   the apples and their pickup areas.
 * Static group members now wait for their image to load.
 * Collect all six apples to win the hedgehog example. The camera follows
-  the hedgehog across a tiled meadow with rocks, three badgers and a fox.
+  the hedgehog across a tiled meadow with rocks, three badgers and two foxes.
+  Foxes chase the hedgehog when it comes within 240 pixels.
   Animals can walk behind trees and bushes, but their bases block movement.
 
 # shinyphaser 0.2.0

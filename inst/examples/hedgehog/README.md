@@ -1,6 +1,7 @@
 # Hedgehog
 
-Collect all six apples to win. Steer around rocks and avoid three badgers and a fox.
+Collect all six apples to win. Steer around rocks and avoid three badgers and two foxes.
+Foxes chase you within 240 pixels. Watch for the yellow exclamation mark!
 The camera follows the hedgehog across the meadow. You can walk behind trees
 and bushes, but you need to steer around their bases.
 Move with the arrow keys and press Space for a short speed boost.
