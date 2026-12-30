@@ -28,19 +28,23 @@ server <- function(input, output, session) {
 
   game$set_shiny_session()
 
+  # Match the world to the 1600 x 800 grass image at double size.
+  game$set_world_bounds(3200, 1600)
   grass <- game$add_image(
     name = "grass",
     url = "hedgehog-assets/terrain/grass.png",
-    x = 800,
-    y = 300
+    x = 1600,
+    y = 800
   )
   grass$set_scale(2)
+  grass$set_depth(-10)
 
   hedgehog <- game$add_sprite(
     name = "hedgehog", url = "hedgehog-assets/sprites/hedgehog_32.png",
-    x = 120, y = 300, frame_width = 32, frame_height = 32, frame_count = 5, frame_rate = 6
+    x = 800, y = 440, frame_width = 32, frame_height = 32, frame_count = 5, frame_rate = 6
   )
   hedgehog$set_scale(2)
+  hedgehog$follow_camera()
   lapply(moves, function(move) {
     hedgehog$add_animation(
       suffix = move,
@@ -61,15 +65,19 @@ server <- function(input, output, session) {
   })
 
   rocks <- game$add_static_group("rocks", "hedgehog-assets/obstacles/rock.png")
-  rocks$create(320, 340, scale = 2)
-  rocks$create(485, 150, scale = 2)
-  rocks$create(715, 300, scale = 2)
+  rock_positions <- data.frame(
+    x = c(320, 485, 715, 1080, 1250, 1650, 1940, 2350, 2720, 2900, 2240, 1550, 990, 500),
+    y = c(340, 150, 300,  550,  920,  270,  750,  420,  830, 1180, 1300, 1200, 1370, 990)
+  )
+  for (i in seq_len(nrow(rock_positions))) {
+    rocks$create(rock_positions$x[i], rock_positions$y[i], scale = 2)
+  }
   game$add_collider(object_one = "hedgehog", group = "rocks")
 
   apples <- game$add_static_group("apples", "hedgehog-assets/perks/apple_20.png")
   positions <- data.frame(
-    x = c(250, 820, 700, 140, 480, 900),
-    y = c(120, 180, 460, 520, 300, 80)
+    x = c(950, 290, 820, 1720, 2490, 2990),
+    y = c(350, 720, 1210, 940, 250, 1370)
   )
   total <- nrow(positions)
   for (i in seq_len(total)) {
@@ -80,13 +88,16 @@ server <- function(input, output, session) {
     text = paste0("Apples: 0/", total), id = "score_text", x = 30, y = 30
   )
 
-  finish_game <- function(won) {
+  score_text$set_scroll_factor(0)
+  score_text$set_depth(100)
+
+  finish_game <- function(won, animal = NULL) {
     if (game_over) return()
     game_over <<- TRUE
     session$sendCustomMessage("phaser", list(js = "scene.scene.pause();"))
     shinyalert::shinyalert(
       title = if (won) "You won!" else "Game over",
-      text = if (won) "You collected all the apples!" else "A badger caught you!",
+      text = if (won) "You collected all the apples!" else paste("A", animal, "caught you!"),
       type = if (won) "success" else "error",
       confirmButtonText = "Play again",
       closeOnClickOutside = FALSE,
@@ -106,28 +117,36 @@ server <- function(input, output, session) {
     }
   )
 
-  spawns <- data.frame(x = c(420, 650, 950, 950), y = c(550, 80, 240, 550))
-  badgers <- lapply(seq_len(nrow(spawns)), function(i) {
-    name <- paste0("badger_", i)
-    badger <- game$add_sprite(
-      name = name, url = "hedgehog-assets/sprites/badger_move_left_50.png",
+  spawns <- data.frame(
+    animal = c("badger", "badger", "badger", "fox"),
+    x = c(490, 1120, 2650, 2070),
+    y = c(610, 1120, 550, 1000)
+  )
+  enemies <- lapply(seq_len(nrow(spawns)), function(i) {
+    animal <- spawns$animal[i]
+    name <- paste0(animal, "_", i)
+    sprite_url <- function(move) {
+      paste0("hedgehog-assets/sprites/", animal, "_", move, "_50.png")
+    }
+    enemy <- game$add_sprite(
+      name = name, url = sprite_url("move_left"),
       x = spawns$x[i], y = spawns$y[i],
       frame_width = 50, frame_height = 50, frame_count = 1, frame_rate = 1
     )
-    badger$set_scale(2)
+    enemy$set_scale(2)
     for (move in moves) {
-      badger$add_animation(
+      enemy$add_animation(
         suffix = move,
-        url = paste0("hedgehog-assets/sprites/badger_", move, "_50.png"),
+        url = sprite_url(move),
         frame_width = 50, frame_height = 50, frame_rate = 4
       )
     }
     game$add_collider(object_one = name, group = "rocks")
     game$add_overlap(
       object_one = "hedgehog", object_two = name, input = input,
-      server_action = function(evt) finish_game(FALSE)
+      server_action = function(evt) finish_game(FALSE, animal)
     )
-    badger
+    enemy
   })
 
   hedgehog$add_player_controls(
@@ -151,9 +170,9 @@ server <- function(input, output, session) {
   shiny::observe({
     if (game_over) return()
     shiny::invalidateLater(700, session)
-    for (badger in badgers) {
+    for (enemy in enemies) {
       dir <- sample(list(c(-1, 0), c(1, 0), c(0, -1), c(0, 1)), 1)[[1]]
-      badger$set_in_motion(
+      enemy$set_in_motion(
         dir_x = dir[1], dir_y = dir[2],
         speed = sample(c(30, 40, 50), 1),
         distance = sample(c(80, 110, 120, 150), 1), lag = 0

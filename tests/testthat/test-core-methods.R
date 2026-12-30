@@ -454,14 +454,14 @@ test_that("browser actions reject unsupported R code instead of running it", {
   expect_false(ran)
 })
 
-test_that("hedgehog ends on the last apple or a badger encounter", {
+test_that("hedgehog ends on the last apple or an enemy encounter", {
   example <- readLines(
     system.file("examples", "hedgehog", "app.R", package = "shinyphaser"),
     warn = FALSE
   )
 
   expect_true(any(grepl("if (length(collected) == total) finish_game(TRUE)", example, fixed = TRUE)))
-  expect_true(any(grepl("finish_game(FALSE)", example, fixed = TRUE)))
+  expect_true(any(grepl("finish_game(FALSE, animal)", example, fixed = TRUE)))
   expect_true(any(grepl('"You won!"', example, fixed = TRUE)))
   expect_true(any(grepl('"Game over"', example, fixed = TRUE)))
   expect_false(any(grepl("level|lvl", example, ignore.case = TRUE)))

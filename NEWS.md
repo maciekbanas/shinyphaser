@@ -8,8 +8,8 @@
   argument that defaults to 1. The hedgehog example uses it to double
   the apples and their pickup areas.
 * Static group members now wait for their image to load.
-* Collect all six apples to win the hedgehog example. Rocks block both the
-  hedgehog and the badgers.
+* Collect all six apples to win the hedgehog example. The camera follows
+  the hedgehog across a larger meadow with rocks, three badgers and a fox.
 
 # shinyphaser 0.2.0
 

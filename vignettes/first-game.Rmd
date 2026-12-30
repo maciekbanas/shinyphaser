@@ -23,7 +23,7 @@ This vignette walks through a minimal **shinyphaser** game where a hedgehog:
 - avoids enemy sprites.
 
 The bundled `hedgehog` example uses these mechanics in a short game. Collect
-all six apples to win. A badger catching you ends the game. Choose **Play again**
+all six apples to win. The camera follows the hedgehog across the meadow. If a badger or the fox catches you, the game ends. Choose **Play again**
 to start over.
 
 ## 1) Basic app structure

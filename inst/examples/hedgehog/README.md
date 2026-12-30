@@ -1,6 +1,7 @@
 # Hedgehog
 
-Collect all six apples to win. Avoid the badgers and steer around rocks.
+Collect all six apples to win. Steer around rocks and avoid three badgers and a fox.
+The camera follows the hedgehog across the meadow.
 Move with the arrow keys and press Space for a short speed boost.
 Choose **Play again** after a win or loss. Requires `shinyalert` in addition
 to shinyphaser's dependencies.
