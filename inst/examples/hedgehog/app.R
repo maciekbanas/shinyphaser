@@ -39,6 +39,25 @@ server <- function(input, output, session) {
   grass$set_scale(2)
   grass$set_depth(-10)
 
+  # Draw bushes above the grass and behind the animals and pickups.
+  bushes <- data.frame(
+    x = c(110, 190, 610, 1000, 1370, 1520, 1920, 2010, 2640, 3070,
+          150, 570, 760, 1170, 1430, 1810, 2170, 2470, 2800, 3080,
+          240, 570, 650, 1130, 1390, 1810, 2080, 2420, 2510, 3090),
+    y = c(200, 245, 120,  160,  330,  220,  110,  150,  260,  170,
+          560, 770, 630,  610,  760,  640,  490,  880,  750,  650,
+         1330, 1460, 1410,  980, 1240, 1440, 1180, 1100, 1140, 1510)
+  )
+  for (i in seq_len(nrow(bushes))) {
+    variant <- (i - 1) %% 3 + 1
+    bush <- game$add_image(
+      name = paste0("bush_", i),
+      url = paste0("hedgehog-assets/terrain/bush_", variant, ".png"),
+      x = bushes$x[i], y = bushes$y[i]
+    )
+    bush$set_depth(-5)
+  }
+
   hedgehog <- game$add_sprite(
     name = "hedgehog", url = "hedgehog-assets/sprites/hedgehog_32.png",
     x = 800, y = 440, frame_width = 32, frame_height = 32, frame_count = 5, frame_rate = 6
