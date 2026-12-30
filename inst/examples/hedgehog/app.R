@@ -65,11 +65,13 @@ server <- function(input, output, session) {
     x = 800,
     y = 300   
   )
+  grass$set_scale(2)
 
   hedgehog <- game$add_sprite(
     name = "hedgehog", url = "hedgehog-assets/sprites/hedgehog_32.png",
     x = 120, y = 300, frame_width = 32, frame_height = 32, frame_count = 5, frame_rate = 6
   )
+  hedgehog$set_scale(2)
   lapply(moves, function(move) {
     hedgehog$add_animation(
       suffix = move, 
@@ -112,6 +114,7 @@ server <- function(input, output, session) {
         frame_count = 1, 
         frame_rate = 1
       )
+      enemy$set_scale(2)
       lapply(moves, function(move) {
         enemy$add_animation(
           suffix = move, 

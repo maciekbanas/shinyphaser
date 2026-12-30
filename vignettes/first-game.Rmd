@@ -566,6 +566,24 @@ shiny::observe({
 knitr::include_graphics("assets/first_game_8_full_example.gif")
 ```
 
+### Double the size of the characters and background
+
+Call `set_scale(2)` after creating each image or sprite. One argument
+doubles both width and height. Keep the original frame dimensions so
+Phaser can still read the sprite sheet. For example, the hedgehog uses
+32 × 32 pixel frames and appears at 64 × 64 pixels. Its collision body
+scales with it.
+
+```{r eval=FALSE}
+floor$set_scale(2)
+hedgehog$set_scale(2)
+enemy$set_scale(2)
+```
+
+The grass extends beyond the canvas, so only part of it is visible.
+The apples and rocks keep their original size because `StaticGroup`
+doesn't have a `set_scale()` method.
+
 ## 9) Full minimal app
 
 Put all pieces together:
@@ -591,6 +609,7 @@ server <- function(input, output, session) {
     x = 800,
     y = 300
   )
+  floor$set_scale(2)
 
   hedgehog <- game$add_sprite(
     name = "hedgehog",
@@ -602,6 +621,7 @@ server <- function(input, output, session) {
     frame_count = 5,
     frame_rate = 6
   )
+  hedgehog$set_scale(2)
 
   hedgehog$add_player_controls(
     directions = c("left", "right", "up", "down"),
@@ -660,6 +680,7 @@ server <- function(input, output, session) {
     frame_count = 1,
     frame_rate = 1
   )
+  enemy$set_scale(2)
 
   game$add_overlap(
     object_one = "hedgehog",
