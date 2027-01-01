@@ -149,3 +149,48 @@ test('setSpriteScale refreshes the collision body of static sprites only', () =>
   }
   assert.deepEqual(calls, [['wall', 2, 2], ['wall', 'refresh'], ['hero', 2, 2]]);
 });
+
+test('wandering and pursuit leave position updates to Arcade Physics', () => {
+  const {context, scene, add} = runtime();
+  const fox = add('fox');
+  const player = add('player');
+  fox.name = 'fox';
+  fox.x = 0;
+  player.x = 500;
+  const data = new Map();
+  fox.getData = key => data.get(key);
+  fox.setData = (key, value) => data.set(key, value);
+  let velocity, tick, step;
+  fox.body.setVelocity = (x, y) => { velocity = [x, y]; };
+  scene.children = {getChildren: () => [fox], getByName: name => scene[name]};
+  scene.tweens = {
+    killTweensOf() {}, isTweening: () => false,
+    add(config) { step = config; }
+  };
+  context.Phaser.Math = {
+    Distance: {Between: (x, y, a, b) => Math.hypot(a - x, b - y)},
+    RND: {pick: directions => directions[0]}
+  };
+  context.performance = {now: () => 2000};
+  context.setInterval = fn => { tick = fn; };
+  context.playTypeAnim = () => {};
+  context.startSpriteApproachOnSight('fox', 'player', 240, 100, 45);
+
+  tick();
+  assert.equal(step.duration, 450);
+  assert.ok(!('x' in step || 'y' in step));
+  step.onStart();
+  assert.deepEqual(velocity, [100, 0]);
+  step.onComplete();
+  assert.deepEqual(velocity, [0, 0]);
+
+  fox.setData('sightAlert', true);
+  player.x = 0;
+  player.y = 200;
+  tick();
+  assert.ok(!('x' in step || 'y' in step));
+  step.onStart();
+  assert.deepEqual(velocity, [0, 100]);
+  context.stopSpriteMotion('fox');
+  assert.deepEqual(velocity, [0, 0]);
+});

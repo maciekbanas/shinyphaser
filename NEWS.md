@@ -18,6 +18,8 @@ let characters walk behind trees.
 
 ## Game examples
 
+* Fixed `start_approach_on_sight()` so wandering and chasing sprites respect
+  solid obstacles, including rocks, tree trunks, and bush bases.
 * In Hedgehog, collect six apples to win. The camera follows the player
   past rocks, trees, and bushes. Animals can walk behind foliage, but
   the trunks and bush bases block movement.
