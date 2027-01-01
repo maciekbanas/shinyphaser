@@ -1,6 +1,7 @@
 # shinyphaser 0.2.1
 
 * Added two advanced tutorials on enemy pursuit and walking behind trees.
+* Reworked the tile map tutorial to build a scrolling Hedgehog meadow in R.
 * Removed the bundled Swamps RPG example. Its gameplay APIs remain available.
 * Added `set_scale()` to `Image`, `Sprite`, and `StaticSprite` objects. It
   changes the display size and the collision body of sprites (#140).
