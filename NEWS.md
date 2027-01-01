@@ -1,4 +1,4 @@
-# shinyphaser (development version)
+# shinyphaser 0.2.1
 
 * Added two advanced tutorials on enemy pursuit and walking behind trees.
 * Removed the bundled Swamps RPG example. Its gameplay APIs remain available.
