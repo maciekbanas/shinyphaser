@@ -51,7 +51,7 @@ Create one static group member at a coordinate.
 
 #### Usage
 
-    StaticGroup$create(x, y)
+    StaticGroup$create(x, y, scale = 1)
 
 #### Arguments
 
@@ -62,6 +62,10 @@ Create one static group member at a coordinate.
 - `y`:
 
   Numeric. Y-coordinate in pixels.
+
+- `scale`:
+
+  Numeric. Multiplier for both image and collision body dimensions.
 
 ------------------------------------------------------------------------
 

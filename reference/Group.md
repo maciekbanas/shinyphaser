@@ -90,7 +90,7 @@ Create one group member at a coordinate.
 
 #### Usage
 
-    Group$create(x, y)
+    Group$create(x, y, scale = 1)
 
 #### Arguments
 
@@ -101,6 +101,10 @@ Create one group member at a coordinate.
 - `y`:
 
   Numeric. Y-coordinate in pixels.
+
+- `scale`:
+
+  Numeric. Multiplier for both image and collision body dimensions.
 
 ------------------------------------------------------------------------
 

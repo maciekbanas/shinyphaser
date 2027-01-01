@@ -69,16 +69,12 @@ runner**](https://maciekbanas.github.io/shinyphaser/articles/geometry-dash.html)
 
 ## Example games created with `shinyphaser`
 
-Three games are included in `inst/examples`, each with its own assets:
+Two games are included in `inst/examples`, each with its own assets:
 
-- **Hedgehog**: collect apples, avoid enemies, and progress through
-  three levels. [Play
-  online](https://maciekbanas.shinyapps.io/hedgehog).
+- **Hedgehog**: collect all six apples while avoiding three badgers and
+  two foxes. [Play online](https://maciekbanas.shinyapps.io/hedgehog).
 - **Geometry Dash**: jump over spikes in a one-button runner and reach
   the finish.
-- **Swamps RPG**: face mushrooms and skeletons, enter a crypt, and
-  rescue the spirit inside to win; try combat, scenery collision, map
-  switching, sound, and saving.
 
 With the current development version of shinyphaser installed, run each
 game from the repository root:
@@ -87,7 +83,6 @@ game from the repository root:
 
 shiny::runApp("inst/examples/hedgehog")
 shiny::runApp("inst/examples/geometry_dash")
-shiny::runApp("inst/examples/swamps_rpg")
 ```
 
 ## Development

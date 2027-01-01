@@ -19,7 +19,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">shinyphaser</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.2.0.9000</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.2.0.9001</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -80,6 +80,18 @@ game where a hedgehog:</p>
 <li>collides with rocks,</li>
 <li>avoids enemy sprites.</li>
 </ul>
+<p>The bundled <code>hedgehog</code> example uses these mechanics in a
+short game. Collect all six apples to win. If a badger or a fox catches
+you, the game ends. Choose <strong>Play again</strong> to start
+over.</p>
+<p>Badgers and foxes use <code>start_approach_on_sight()</code> to chase
+the hedgehog within 240 pixels. Foxes move twice as fast as badgers.
+Both wander when the hedgehog is out of range.</p>
+<p>The example uses a tiled meadow and a camera that follows the
+hedgehog. Each tree and bush has a small
+<code>add_collision_rectangle()</code> at its base. The animals use
+<code>set_depth_by_y()</code> so they can pass behind the leaves and
+appear in front again when their feet are below the plant.</p>
 <div class="section level2">
 <h2 id="basic-app-structure">1) Basic app structure<a class="anchor" aria-label="anchor" href="#basic-app-structure"></a>
 </h2>
@@ -469,8 +481,8 @@ Show full code
 (collect-and-pass-through), collision adds physical blocking. We enable
 terrain collision for the hedgehog, create a <code>rocks</code> static
 group, and then attach <code>add_collider()</code> so the player cannot
-walk through rocks. This gives the level real navigation constraints:
-apples are pickups, rocks are barriers.</p>
+walk through rocks. The hedgehog can collect apples but must steer
+around rocks.</p>
 <div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">game</span><span class="op">$</span><span class="fu">enable_terrain_collision</span><span class="op">(</span><span class="st">"hedgehog"</span><span class="op">)</span></span>
 <span></span>
@@ -617,12 +629,30 @@ lightweight patrol/chase feeling without writing a full AI system.</p>
 <span>  <span class="op">)</span></span>
 <span><span class="op">}</span><span class="op">)</span></span></code></pre></div>
 <p><img src="assets/first_game_8_full_example.gif"><!-- --></p>
+<div class="section level3">
+<h3 id="double-the-size-of-the-characters-and-background">Double the size of the characters and background<a class="anchor" aria-label="anchor" href="#double-the-size-of-the-characters-and-background"></a>
+</h3>
+<p>Call <code>set_scale(2)</code> after creating each image or sprite.
+One argument doubles both width and height. Keep the original frame
+dimensions so Phaser can still read the sprite sheet. For example, the
+hedgehog uses 32 × 32 pixel frames and appears at 64 × 64 pixels. Its
+collision body scales with it.</p>
+<div class="sourceCode" id="cb16"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">floor</span><span class="op">$</span><span class="fu">set_scale</span><span class="op">(</span><span class="fl">2</span><span class="op">)</span></span>
+<span><span class="va">hedgehog</span><span class="op">$</span><span class="fu">set_scale</span><span class="op">(</span><span class="fl">2</span><span class="op">)</span></span>
+<span><span class="va">enemy</span><span class="op">$</span><span class="fu">set_scale</span><span class="op">(</span><span class="fl">2</span><span class="op">)</span></span></code></pre></div>
+<p>The grass extends beyond the canvas, so only part of it is visible.
+For static groups, pass <code>scale = 2</code> when creating each apple,
+as in <code>apples$create(260, 140, scale = 2)</code>. This doubles the
+20 × 20 pixel apple and its pickup area to 40 × 40 pixels. The rocks use
+the default scale of 1.</p>
+</div>
 </div>
 <div class="section level2">
 <h2 id="full-minimal-app">9) Full minimal app<a class="anchor" aria-label="anchor" href="#full-minimal-app"></a>
 </h2>
 <p>Put all pieces together:</p>
-<div class="sourceCode" id="cb16"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb17"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://shiny.posit.co/" class="external-link">shiny</a></span><span class="op">)</span></span>
 <span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://github.com/maciekbanas/shinyphaser" class="external-link">shinyphaser</a></span><span class="op">)</span></span>
 <span><span class="fu">shiny</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/shiny/man/resourcePaths.html" class="external-link">addResourcePath</a></span><span class="op">(</span><span class="st">"hedgehog-assets"</span>,</span>
@@ -643,6 +673,7 @@ lightweight patrol/chase feeling without writing a full AI system.</p>
 <span>    x <span class="op">=</span> <span class="fl">800</span>,</span>
 <span>    y <span class="op">=</span> <span class="fl">300</span></span>
 <span>  <span class="op">)</span></span>
+<span>  <span class="va">floor</span><span class="op">$</span><span class="fu">set_scale</span><span class="op">(</span><span class="fl">2</span><span class="op">)</span></span>
 <span></span>
 <span>  <span class="va">hedgehog</span> <span class="op">&lt;-</span> <span class="va">game</span><span class="op">$</span><span class="fu">add_sprite</span><span class="op">(</span></span>
 <span>    name <span class="op">=</span> <span class="st">"hedgehog"</span>,</span>
@@ -654,6 +685,7 @@ lightweight patrol/chase feeling without writing a full AI system.</p>
 <span>    frame_count <span class="op">=</span> <span class="fl">5</span>,</span>
 <span>    frame_rate <span class="op">=</span> <span class="fl">6</span></span>
 <span>  <span class="op">)</span></span>
+<span>  <span class="va">hedgehog</span><span class="op">$</span><span class="fu">set_scale</span><span class="op">(</span><span class="fl">2</span><span class="op">)</span></span>
 <span></span>
 <span>  <span class="va">hedgehog</span><span class="op">$</span><span class="fu">add_player_controls</span><span class="op">(</span></span>
 <span>    directions <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"left"</span>, <span class="st">"right"</span>, <span class="st">"up"</span>, <span class="st">"down"</span><span class="op">)</span>,</span>
@@ -677,9 +709,9 @@ lightweight patrol/chase feeling without writing a full AI system.</p>
 <span>  <span class="va">score</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/pkg/shiny/man/reactiveVal.html" class="external-link">reactiveVal</a></span><span class="op">(</span><span class="fl">0</span><span class="op">)</span></span>
 <span>  <span class="va">apples</span> <span class="op">&lt;-</span> <span class="va">game</span><span class="op">$</span><span class="fu">add_static_group</span><span class="op">(</span><span class="st">"apples"</span>, <span class="st">"hedgehog-assets/perks/apple_20.png"</span><span class="op">)</span></span>
 <span></span>
-<span>  <span class="va">apples</span><span class="op">$</span><span class="fu">create</span><span class="op">(</span><span class="fl">260</span>, <span class="fl">140</span><span class="op">)</span></span>
-<span>  <span class="va">apples</span><span class="op">$</span><span class="fu">create</span><span class="op">(</span><span class="fl">640</span>, <span class="fl">180</span><span class="op">)</span></span>
-<span>  <span class="va">apples</span><span class="op">$</span><span class="fu">create</span><span class="op">(</span><span class="fl">730</span>, <span class="fl">390</span><span class="op">)</span></span>
+<span>  <span class="va">apples</span><span class="op">$</span><span class="fu">create</span><span class="op">(</span><span class="fl">260</span>, <span class="fl">140</span>, scale <span class="op">=</span> <span class="fl">2</span><span class="op">)</span></span>
+<span>  <span class="va">apples</span><span class="op">$</span><span class="fu">create</span><span class="op">(</span><span class="fl">640</span>, <span class="fl">180</span>, scale <span class="op">=</span> <span class="fl">2</span><span class="op">)</span></span>
+<span>  <span class="va">apples</span><span class="op">$</span><span class="fu">create</span><span class="op">(</span><span class="fl">730</span>, <span class="fl">390</span>, scale <span class="op">=</span> <span class="fl">2</span><span class="op">)</span></span>
 <span></span>
 <span>  <span class="va">rocks</span> <span class="op">&lt;-</span> <span class="va">game</span><span class="op">$</span><span class="fu">add_static_group</span><span class="op">(</span></span>
 <span>    name <span class="op">=</span> <span class="st">"rocks"</span>,</span>
@@ -712,6 +744,7 @@ lightweight patrol/chase feeling without writing a full AI system.</p>
 <span>    frame_count <span class="op">=</span> <span class="fl">1</span>,</span>
 <span>    frame_rate <span class="op">=</span> <span class="fl">1</span></span>
 <span>  <span class="op">)</span></span>
+<span>  <span class="va">enemy</span><span class="op">$</span><span class="fu">set_scale</span><span class="op">(</span><span class="fl">2</span><span class="op">)</span></span>
 <span></span>
 <span>  <span class="va">game</span><span class="op">$</span><span class="fu">add_overlap</span><span class="op">(</span></span>
 <span>    object_one <span class="op">=</span> <span class="st">"hedgehog"</span>,</span>
