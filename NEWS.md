@@ -1,21 +1,38 @@
 # shinyphaser 0.2.1
 
-* Added two advanced tutorials on enemy pursuit and walking behind trees.
-* Reworked the tile map tutorial to build a scrolling Hedgehog meadow in R.
+You can now resize images and sprites with `set_scale()` and choose the
+size of individual group members when you create them. The updated Hedgehog
+game puts both features to work in a scrolling meadow. Three advanced
+tutorials show how to build the map, make enemies chase the player, and
+let characters walk behind trees.
+
+## Scaling and group creation
+
+* Added `set_scale()` to `Image`, `Sprite`, and `StaticSprite`. Pass one
+  factor to scale both dimensions or two to adjust width and height
+  independently. Sprite collision bodies scale with the artwork (#140).
+* Added a positive `scale` argument to `Group$create()` and
+  `StaticGroup$create()`. The default of 1 preserves the original size.
+* Fixed missing textures by waiting for the image to load before creating
+  static group members.
+
+## Game examples
+
+* In Hedgehog, collect six apples to win. The camera follows the player
+  past rocks, trees, and bushes. Animals can walk behind foliage, but
+  the trunks and bush bases block movement.
+* Three badgers and two foxes chase the hedgehog within 240 pixels.
+  Foxes move twice as fast as badgers.
 * Removed the bundled Swamps RPG example. Its gameplay APIs remain available.
-* Added `set_scale()` to `Image`, `Sprite`, and `StaticSprite` objects. It
-  changes the display size and the collision body of sprites (#140).
-* The hedgehog example and first-game tutorial now use `set_scale(2)` to
-  double the width and height of the hedgehog and enemies.
-* `Group$create()` and `StaticGroup$create()` accept a positive `scale`
-  argument that defaults to 1. The hedgehog example uses it to double
-  the apples and their pickup areas.
-* Static group members now wait for their image to load.
-* Collect all six apples to win the hedgehog example. The camera follows
-  the hedgehog across a tiled meadow with rocks, three badgers and two foxes.
-  Both species chase the hedgehog within 240 pixels. Foxes move twice as
-  fast as badgers.
-  Animals can walk behind trees and bushes, but their bases block movement.
+
+## Documentation
+
+* Updated the first-game tutorial to double the size of the hedgehog,
+  enemies, and apples.
+* Rewrote **Build a tile map** around the Hedgehog meadow and moved it
+  to **Advanced topics**. The article now copies artwork only when the
+  demo runs, so the website can build with older package installations.
+* Added illustrated tutorials on enemy pursuit and walking behind trees.
 
 # shinyphaser 0.2.0
 

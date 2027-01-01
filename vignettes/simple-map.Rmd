@@ -1,8 +1,8 @@
 ---
-title: "Build a tile map for the hedgehog"
+title: "Build a tile map"
 output: rmarkdown::html_vignette
 vignette: >
-  %\VignetteIndexEntry{Build a tile map for the hedgehog}
+  %\VignetteIndexEntry{Build a tile map}
   %\VignetteEngine{knitr::rmarkdown}
   %\VignetteEncoding{UTF-8}
 ---
