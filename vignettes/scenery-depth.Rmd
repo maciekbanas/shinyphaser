@@ -1,0 +1,71 @@
+---
+title: "Walk behind trees and in front of them"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Walk behind trees and in front of them}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+A tree needs two boundaries in a top-down game. Its **base** determines
+which sprite appears in front. Its **footprint** marks the small patch
+of ground where the trunk blocks movement.
+
+Run this app and hold the right arrow to walk behind the tree. On the
+other side, move down below the roots, then walk left until you are
+directly below the trunk. Press up. The hedgehog stays visible and stops
+at the roots.
+
+```{r eval=FALSE}
+library(shiny)
+library(shinyphaser)
+
+addResourcePath("meadow", system.file("examples", "hedgehog", "www",
+                                      package = "shinyphaser"))
+game <- PhaserGame$new(width = 800, height = 600)
+ui <- tagList(game$use_phaser())
+
+server <- function(input, output, session) {
+  game$set_shiny_session()
+  base_y <- 440
+  tree <- game$add_image(
+    "tree", "meadow/terrain/tree_1.png", x = 400, y = base_y - 200
+  )
+  tree$set_depth(base_y)
+
+  player <- game$add_sprite(
+    "hedgehog", "meadow/sprites/hedgehog_32.png",
+    x = 200, y = 340, frame_width = 32, frame_height = 32
+  )
+  player$set_scale(2)
+  player$set_body_size(16, 8, offset_x = 8, offset_y = 22)
+  player$set_depth_by_y(offset = 28)
+  player$add_player_controls(speed = 200)
+
+  game$add_collision_rectangle(
+    "roots", x = 400, y = base_y - 12, width = 64, height = 24
+  )
+  game$add_collider("hedgehog", "roots")
+}
+
+shinyApp(ui, server)
+```
+
+## Line up the artwork and the feet
+
+Phaser measures Y downward from the top of the world and draws larger
+depths in front. The tree is 400 pixels tall, so placing its center 200
+pixels above `base_y` puts its bottom at 440. Give it that fixed depth.
+
+The hedgehog's collision box uses the original 32 × 32 frame. Its bottom
+is at pixel `22 + 8 = 30`, or 14 pixels below the frame center. At double
+scale, the feet are **28 world pixels** below the sprite center.
+`set_depth_by_y()` adds that offset as the hedgehog moves. At Y = 340 its
+depth is 368, behind the tree. At Y = 430 its depth is 458, in front.
+
+## Make only the roots solid
+
+The invisible rectangle spans Y = 416 to 440. The collider stops the
+hedgehog's feet there while leaving room to walk behind the branches.
+Try commenting out `add_collider()`. The drawing order still changes,
+but now you can walk straight through the trunk.

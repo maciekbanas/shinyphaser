@@ -1,0 +1,65 @@
+---
+title: "Make enemies chase the player on sight"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Make enemies chase the player on sight}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+Run this app and use the arrow keys to approach the fox. Watch for a yellow
+**!** as you come within 240 pixels. Turn and run away. Once the hedgehog
+leaves that radius, the fox stops choosing steps toward it and resumes
+wandering.
+
+```{r eval=FALSE}
+library(shiny)
+library(shinyphaser)
+
+addResourcePath("meadow", system.file("examples", "hedgehog", "www",
+                                      package = "shinyphaser"))
+game <- PhaserGame$new(width = 800, height = 480)
+ui <- tagList(game$use_phaser())
+
+server <- function(input, output, session) {
+  game$set_shiny_session()
+  player <- game$add_sprite(
+    "hedgehog", "meadow/sprites/hedgehog_32.png",
+    x = 120, y = 240, frame_width = 32, frame_height = 32
+  )
+  player$add_player_controls(speed = 250)
+
+  fox <- game$add_sprite(
+    "fox", "meadow/sprites/fox_move_left_50.png",
+    x = 560, y = 240, frame_width = 50, frame_height = 50
+  )
+  fox$start_approach_on_sight(
+    target_name = "hedgehog", sight_range = 240,
+    speed = 100, distance = 45,
+    check_interval = 100, wander_interval = 1500
+  )
+}
+
+shinyApp(ui, server)
+```
+
+## How the fox chooses a step
+
+Call `start_approach_on_sight()` once on the pursuer. Pass the player's
+sprite name as `target_name`. The browser checks the distance between
+sprite centers every 100 milliseconds. Even if a tree hides the hedgehog
+from view, the fox can still detect it. The check uses distance alone.
+
+During pursuit, the fox moves up to 45 pixels toward the hedgehog's last
+observed position. At 100 pixels per second, a full step takes 0.45 seconds.
+The fox finishes that step before aiming again. Outside the detection
+radius it picks a random direction every 1,500 milliseconds.
+
+## Try a slower enemy
+
+Change `speed` to `50`, the badger's speed in the bundled Hedgehog game.
+The same step now takes 0.9 seconds. Try zigzagging, then shorten
+`distance` to `20` to see the enemy turn more frequently.
+
+Catching the player is a separate rule. In a game, use
+`game$add_overlap()` to decide what happens on contact.

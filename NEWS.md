@@ -1,5 +1,6 @@
 # shinyphaser (development version)
 
+* Added two advanced tutorials on enemy pursuit and walking behind trees.
 * Removed the bundled Swamps RPG example. Its gameplay APIs remain available.
 * Added `set_scale()` to `Image`, `Sprite`, and `StaticSprite` objects. It
   changes the display size and the collision body of sprites (#140).
