@@ -51,19 +51,14 @@ tile <- 100
 ```
 
 Each tile measures 100 × 100 pixels. The grid contains 512 cells, but the
-browser only needs to load five grass images. Copy those images and the
-player sprite into a temporary directory alongside the new map.
+browser only needs to load five grass images. Use their filenames in the
+map and create a temporary directory for the JSON file.
 
 ```{r}
-assets <- system.file("examples", "hedgehog", "www",
-                      package = "shinyphaser", mustWork = TRUE)
 folder <- tempfile("meadow-")
 dir.create(folder)
 grass <- paste0("grass_", 1:5)
 images <- paste0(grass, ".png")
-files <- c(file.path(assets, "terrain", images),
-           file.path(assets, "sprites", "hedgehog_32.png"))
-stopifnot(all(file.copy(files, folder)))
 ```
 
 ## Write the Tiled JSON
@@ -96,12 +91,15 @@ jsonlite::write_json(meadow, file.path(folder, "meadow.json"),
                      auto_unbox = TRUE, pretty = TRUE)
 ```
 
-The generated files live in `folder` for this R session. To keep them,
-copy that directory into your project before closing R.
+The map is now in `folder`. It references the PNG files by name.
 
 ## Follow the hedgehog
 
-Shiny serves the generated files under `meadow/`. The tileset names
+Copy the five grass tiles and player sprite from the installed package
+into the same directory as the map. To keep the map and its artwork,
+copy this directory into your project before closing R.
+
+Shiny serves these files under `meadow/`. The tileset names
 must match the names in the JSON, and each URL must point to the
 corresponding image. Phaser loads from jsDelivr, so the browser needs
 internet access.
@@ -110,6 +108,17 @@ internet access.
 library(shiny)
 library(shinyphaser)
 
+assets <- system.file("examples", "hedgehog", "www",
+                      package = "shinyphaser", mustWork = TRUE)
+files <- c(file.path(assets, "terrain", images),
+           file.path(assets, "sprites", "hedgehog_32.png"))
+if (!all(file.exists(files))) {
+  stop("Missing Hedgehog artwork. Install shinyphaser 0.2.1 or later and restart R.")
+}
+copied <- file.copy(files, folder, overwrite = TRUE)
+if (!all(copied)) {
+  stop("Could not copy: ", paste(basename(files[!copied]), collapse = ", "))
+}
 addResourcePath("meadow", folder)
 game <- PhaserGame$new(width = 600, height = 360)
 ui <- tagList(game$use_phaser())
