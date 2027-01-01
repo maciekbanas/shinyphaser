@@ -16,6 +16,10 @@ other side, move down below the roots, then walk left until you are
 directly below the trunk. Press up. The hedgehog stays visible and stops
 at the roots.
 
+```{r echo=FALSE, out.width="480px", fig.alt="The hedgehog disappears behind the trunk, circles around the tree and stops in front of the roots."}
+knitr::include_graphics("assets/scenery-depth.gif")
+```
+
 ```{r eval=FALSE}
 library(shiny)
 library(shinyphaser)

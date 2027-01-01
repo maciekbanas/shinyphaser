@@ -12,6 +12,10 @@ Run this app and use the arrow keys to approach the fox. Watch for a yellow
 leaves that radius, the fox stops choosing steps toward it and resumes
 wandering.
 
+```{r echo=FALSE, out.width="560px", fig.alt="A yellow exclamation mark appears over the fox as it notices and follows the hedgehog."}
+knitr::include_graphics("assets/approach-on-sight.gif")
+```
+
 ```{r eval=FALSE}
 library(shiny)
 library(shinyphaser)
