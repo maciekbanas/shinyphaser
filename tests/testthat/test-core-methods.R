@@ -1,9 +1,3 @@
-read_swamps_rpg_example <- function() {
-  example_dir <- system.file("examples", "swamps_rpg", package = "shinyphaser")
-  files <- list.files(example_dir, pattern = "[.]R$", recursive = TRUE, full.names = TRUE)
-  unlist(lapply(files, readLines, warn = FALSE), use.names = FALSE)
-}
-
 make_mock_session <- function() {
   msgs <- list()
   env <- new.env(parent = emptyenv())
@@ -58,19 +52,27 @@ test_that("Group and StaticGroup methods send expected JS", {
   g <- Group$new("enemies", session = session)
   g$add_animation("walk", "enemy.png", 16, 16, 4, 10)
   g$create(50, 60)
+  g$create(70, 80, scale = 0.5)
+  expect_error(g$create(1, 2, scale = -1), "positive")
+  expect_error(g$create(1, 2, scale = Inf), "finite")
   g$hide()
   g$show()
 
   sg <- StaticGroup$new("obstacles", "box.png", session = session)
   sg$create(5, 6)
+  sg$create(7, 8, scale = 2)
+  expect_error(sg$create(7, 8, scale = 0), "positive")
   sg$hide()
   sg$show()
   sg$disable(list(x2 = 5, y2 = 6))
 
   msgs <- vapply(session$get_messages(), function(m) m$message$js, character(1))
+  expect_true("addToStaticGroup('obstacles', 5, 6, 1);" %in% msgs)
+  expect_true("addToStaticGroup('obstacles', 7, 8, 2);" %in% msgs)
   expect_true(any(grepl("addGroup\\('enemies'\\);", msgs)))
   expect_true(any(grepl("addGroupAnimation\\('enemies','walk','enemy.png',16,16,4,10\\);", msgs)))
-  expect_true(any(grepl("addToGroup\\('enemies', 50, 60\\);", msgs)))
+  expect_true("addToGroup('enemies', 50, 60, 1);" %in% msgs)
+  expect_true("addToGroup('enemies', 70, 80, 0.5);" %in% msgs)
   expect_true(any(grepl("hideObject\\('enemies'\\);", msgs)))
   expect_true(any(grepl("showObject\\('enemies'\\);", msgs)))
   expect_true(any(grepl("addStaticGroup\\('obstacles','box.png'\\);", msgs)))
@@ -249,7 +251,7 @@ test_that("activate_map serializes realm object arguments as arrays", {
     "castle", player_name = "hero", x = 700, y = 500,
     visible_objects = "blacksmith", hidden_objects = "dead_tree"
   )
-  game$activate_map("mushroom_swamps", visible_objects = character())
+  game$activate_map("meadow", visible_objects = character())
 
   msgs <- vapply(session$get_messages(), function(m) m$message$js, character(1))
   expect_true(any(grepl(
@@ -257,7 +259,7 @@ test_that("activate_map serializes realm object arguments as arrays", {
     msgs, fixed = TRUE
   )))
   expect_true(any(grepl(
-    'activateMap("mushroom_swamps", null, null, null, [], []);',
+    'activateMap("meadow", null, null, null, [], []);',
     msgs, fixed = TRUE
   )))
 })
@@ -446,15 +448,17 @@ test_that("browser actions reject unsupported R code instead of running it", {
   expect_false(ran)
 })
 
-test_that("hedgehog action events retain game progress alerts", {
+test_that("hedgehog ends on the last apple or an enemy encounter", {
   example <- readLines(
     system.file("examples", "hedgehog", "app.R", package = "shinyphaser"),
     warn = FALSE
   )
 
-  expect_true(any(grepl('title = "Game over"', example, fixed = TRUE)))
-  expect_true(any(grepl("passed_level_alert(level_id)", example, fixed = TRUE)))
-  expect_true(any(grepl('title = "You won!"', example, fixed = TRUE)))
+  expect_true(any(grepl("if (length(collected) == total) finish_game(TRUE)", example, fixed = TRUE)))
+  expect_true(any(grepl("finish_game(FALSE, animal)", example, fixed = TRUE)))
+  expect_true(any(grepl('"You won!"', example, fixed = TRUE)))
+  expect_true(any(grepl('"Game over"', example, fixed = TRUE)))
+  expect_false(any(grepl("level|lvl", example, ignore.case = TRUE)))
   expect_false(any(grepl("callback_fun", example, fixed = TRUE)))
 })
 
@@ -528,7 +532,6 @@ test_that("sight approach does not restart active movement or hide alerts", {
 test_that("recent movement selects four-way directional attack animations", {
   game_js <- readLines(system.file("www", "phaser-game.js", package = "shinyphaser"), warn = FALSE)
   sprite_js <- readLines(system.file("www", "phaser-sprite.js", package = "shinyphaser"), warn = FALSE)
-  example <- read_swamps_rpg_example()
 
   expect_true(any(grepl("GameBridge.directionalAttackMemory = 1500", game_js, fixed = TRUE)))
   expect_true(any(grepl('rememberMovementDirection(sprite, "left", time)', game_js, fixed = TRUE)))
@@ -590,15 +593,11 @@ test_that("Arcade world gravity is configurable", {
   expect_true(any(grepl("gravity: {", game_js, fixed = TRUE)))
 })
 
-test_that("saved games use Phaser snapshots and server disk persistence", {
+test_that("Phaser snapshots capture game state and restore body positions", {
   game_js <- readLines(system.file("www", "phaser-game.js", package = "shinyphaser"), warn = FALSE)
-  example <- read_swamps_rpg_example()
 
   expect_true(any(grepl("function capturePhaserGameState", game_js, fixed = TRUE)))
   expect_true(any(grepl("object.body.reset(saved.x, saved.y)", game_js, fixed = TRUE)))
-  expect_false(any(grepl("localStorage", example, fixed = TRUE)))
-  expect_true(any(grepl('game$save_game(', example, fixed = TRUE)))
-  expect_true(any(grepl('game$load_game("progress"', example, fixed = TRUE)))
 })
 
 test_that("save file helpers replace named JSON records", {

@@ -22,6 +22,19 @@ This vignette walks through a minimal **shinyphaser** game where a hedgehog:
 - collides with rocks,
 - avoids enemy sprites.
 
+The bundled `hedgehog` example uses these mechanics in a short game. Collect
+all six apples to win. If a badger or a fox catches you, the game ends.
+Choose **Play again** to start over.
+
+Badgers and foxes use `start_approach_on_sight()` to chase the hedgehog
+within 240 pixels. Foxes move twice as fast as badgers. Both wander when
+the hedgehog is out of range.
+
+The example uses a tiled meadow and a camera that follows the hedgehog.
+Each tree and bush has a small `add_collision_rectangle()` at its base.
+The animals use `set_depth_by_y()` so they can pass behind the leaves
+and appear in front again when their feet are below the plant.
+
 ## 1) Basic app structure
 
 A shinyphaser game lives inside a regular Shiny app.
@@ -409,7 +422,7 @@ knitr::include_graphics("assets/first_game_6_overlap.gif")
 ## 7) Add collision with other objects (rocks)
 
 Use collision when objects should block each other.
-Unlike overlap (collect-and-pass-through), collision adds physical blocking. We enable terrain collision for the hedgehog, create a `rocks` static group, and then attach `add_collider()` so the player cannot walk through rocks. This gives the level real navigation constraints: apples are pickups, rocks are barriers.
+Unlike overlap (collect-and-pass-through), collision adds physical blocking. We enable terrain collision for the hedgehog, create a `rocks` static group, and then attach `add_collider()` so the player cannot walk through rocks. The hedgehog can collect apples but must steer around rocks.
 
 ```{r eval=FALSE}
 game$enable_terrain_collision("hedgehog")
@@ -566,6 +579,25 @@ shiny::observe({
 knitr::include_graphics("assets/first_game_8_full_example.gif")
 ```
 
+### Double the size of the characters and background
+
+Call `set_scale(2)` after creating each image or sprite. One argument
+doubles both width and height. Keep the original frame dimensions so
+Phaser can still read the sprite sheet. For example, the hedgehog uses
+32 × 32 pixel frames and appears at 64 × 64 pixels. Its collision body
+scales with it.
+
+```{r eval=FALSE}
+floor$set_scale(2)
+hedgehog$set_scale(2)
+enemy$set_scale(2)
+```
+
+The grass extends beyond the canvas, so only part of it is visible.
+For static groups, pass `scale = 2` when creating each apple, as in
+`apples$create(260, 140, scale = 2)`. This doubles the 20 × 20 pixel apple
+and its pickup area to 40 × 40 pixels. The rocks use the default scale of 1.
+
 ## 9) Full minimal app
 
 Put all pieces together:
@@ -591,6 +623,7 @@ server <- function(input, output, session) {
     x = 800,
     y = 300
   )
+  floor$set_scale(2)
 
   hedgehog <- game$add_sprite(
     name = "hedgehog",
@@ -602,6 +635,7 @@ server <- function(input, output, session) {
     frame_count = 5,
     frame_rate = 6
   )
+  hedgehog$set_scale(2)
 
   hedgehog$add_player_controls(
     directions = c("left", "right", "up", "down"),
@@ -625,9 +659,9 @@ server <- function(input, output, session) {
   score <- reactiveVal(0)
   apples <- game$add_static_group("apples", "hedgehog-assets/perks/apple_20.png")
 
-  apples$create(260, 140)
-  apples$create(640, 180)
-  apples$create(730, 390)
+  apples$create(260, 140, scale = 2)
+  apples$create(640, 180, scale = 2)
+  apples$create(730, 390, scale = 2)
 
   rocks <- game$add_static_group(
     name = "rocks",
@@ -660,6 +694,7 @@ server <- function(input, output, session) {
     frame_count = 1,
     frame_rate = 1
   )
+  enemy$set_scale(2)
 
   game$add_overlap(
     object_one = "hedgehog",

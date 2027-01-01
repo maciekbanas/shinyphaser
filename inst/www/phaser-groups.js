@@ -20,19 +20,41 @@ function addGroupAnimation(groupName, suffix, url, w, h, totalFrames, rate) {
   scene.load.start();
 }
 
-function addToGroup(groupName, x, y) {
-  const sprite = scene[groupName].create(x, y, groupName);
-  playTypeAnim(sprite, groupName, "idle");
+function addToGroup(groupName, x, y, scale = 1) {
+  const group = scene[groupName];
+  const create = () => {
+    const sprite = group.create(x, y, groupName);
+    sprite.setScale(scale);
+    playTypeAnim(sprite, groupName, "idle");
+  };
+  // addGroupAnimation registers the animation on loader completion.
+  if (!scene.textures.exists(groupName) && scene.load.isLoading()) {
+    scene.load.once('complete', create);
+  } else {
+    create();
+  }
 }
 
 function addStaticGroup(name, url) {
   if (!scene[name]) {
     scene[name] = scene.physics.add.staticGroup();
   }
-  scene.load.image(name, url);
-  scene.load.once('complete', () => {
-  });
-  scene.load.start();
+  if (!scene.textures.exists(name)) {
+    scene.load.image(name, url);
+    scene.load.start();
+  }
+}
+
+function addToStaticGroup(name, x, y, scale = 1) {
+  const group = scene[name];
+  const create = () => {
+    group.create(x, y, name).setScale(scale).refreshBody();
+  };
+  if (scene.textures.exists(name)) {
+    create();
+  } else {
+    scene.load.once('filecomplete-image-' + name, create);
+  }
 }
 
 function disableBody(groupName, x, y) {

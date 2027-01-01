@@ -15,7 +15,7 @@ A tile map describes which small terrain image belongs at each position in
 a grid. **shinyphaser** loads maps in [Tiled](https://www.mapeditor.org/) JSON
 format through Phaser. These files can be generated programmatically, including
 with LLM assistance, or exported from the Tiled editor using a compatible
-configuration. The Swamps RPG map was created with LLM assistance.
+configuration.
 
 This article builds a tiny room from two tiles.
 

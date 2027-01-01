@@ -77,7 +77,7 @@ Add an animation that can be used by members of this group.
 \subsection{Method \code{create()}}{
 Create one group member at a coordinate.
 \subsection{Usage}{
-\if{html}{\out{<div class="r">}}\preformatted{Group$create(x, y)}\if{html}{\out{</div>}}
+\if{html}{\out{<div class="r">}}\preformatted{Group$create(x, y, scale = 1)}\if{html}{\out{</div>}}
 }
 
 \subsection{Arguments}{
@@ -86,6 +86,8 @@ Create one group member at a coordinate.
 \item{\code{x}}{Numeric. X-coordinate in pixels.}
 
 \item{\code{y}}{Numeric. Y-coordinate in pixels.}
+
+\item{\code{scale}}{Numeric. Multiplier for both image and collision body dimensions.}
 }
 \if{html}{\out{</div>}}
 }
