@@ -120,8 +120,8 @@ function addSprite(name, url, x, y, frameWidth, frameHeight, frameCount, frameRa
 
     scene[name] = sprite;
     applyPendingSpriteActions(name);
-    if (typeof applyRealmObjectVisibility === "function") {
-      applyRealmObjectVisibility(name);
+    if (typeof applyMapObjectVisibility === "function") {
+      applyMapObjectVisibility(name);
     }
 
     if (typeof applyPendingCameraFollows === "function") {
@@ -147,8 +147,8 @@ function addStaticSprite(name, url, x, y) {
     }
     scene[name] = staticSprite;
     applyPendingSpriteActions(name);
-    if (typeof applyRealmObjectVisibility === "function") {
-      applyRealmObjectVisibility(name);
+    if (typeof applyMapObjectVisibility === "function") {
+      applyMapObjectVisibility(name);
     }
 
     if (typeof applyPendingCameraFollows === "function") {
@@ -263,10 +263,17 @@ function playAnimationForDuration(name, animName, duration) {
   });
 }
 
+function finishPhysicsStep(sprite) {
+  if (sprite.shinyphaserMotionProgress === undefined) return;
+  if (sprite.body) sprite.body.setVelocity(0, 0);
+  delete sprite.shinyphaserMotionProgress;
+}
+
 function stopSpriteMotion(name) {
   const sprite = getSpriteByName(name, "stopSpriteMotion()");
   if (!sprite) return;
   scene.tweens.killTweensOf(sprite);
+  finishPhysicsStep(sprite);
   if (sprite.body && typeof sprite.body.stop === "function") sprite.body.stop();
 }
 
@@ -443,7 +450,7 @@ function addKeyControl(key, browserActions = [], notifyServer = false) {
   document.addEventListener("keydown", handler);
 }
 
-function setSpriteInMotion(name, dirX, dirY, speed, distance) {
+function setSpriteInMotion(name, dirX, dirY, speed, distance, usePhysics = false) {
   if (speed <= 0 || distance <= 0) {
     console.warn("setSpriteInMotion(): speed and distance must be > 0");
     return;
@@ -456,6 +463,7 @@ function setSpriteInMotion(name, dirX, dirY, speed, distance) {
   }
 
   matches.forEach(sprite => {
+    finishPhysicsStep(sprite);
     scene.tweens.killTweensOf(sprite);
 
     const originX = sprite.x;
@@ -473,13 +481,22 @@ function setSpriteInMotion(name, dirX, dirY, speed, distance) {
 
     const duration = (adjustedDistance / speed) * 1000;
 
+    // For sight movement, use the tween only as a clock. Arcade Physics
+    // must own the position so colliders can stop or redirect each step.
+    const physicsStep = usePhysics && typeof sprite.body?.setVelocity === "function";
+    if (physicsStep) sprite.shinyphaserMotionProgress = 0;
     scene.tweens.add({
       targets: sprite,
-      x: endX,
-      y: endY,
-      duration: duration,
+      ...(physicsStep ? { shinyphaserMotionProgress: 1 } : { x: endX, y: endY }),
+      duration,
       ease: 'Linear',
       onStart: () => {
+        if (physicsStep && sprite.active) {
+          sprite.body.setVelocity(
+            speed * (endX - originX) / adjustedDistance,
+            speed * (endY - originY) / adjustedDistance
+          );
+        }
         if (!sprite || !sprite.active || !sprite.play) return;
         const now = scene && scene.time ? scene.time.now : 0;
         const movementDirection = Math.abs(dirX) >= Math.abs(dirY)
@@ -498,6 +515,7 @@ function setSpriteInMotion(name, dirX, dirY, speed, distance) {
         }
       },
       onComplete: () => {
+        if (physicsStep) finishPhysicsStep(sprite);
         if (!sprite || !sprite.active || GameBridge.forcedAnimations[name]) return;
         playTypeAnim(sprite, name, "idle");
       }
@@ -534,15 +552,14 @@ function startSpriteApproachOnSight(
       if (performance.now() - lastWander >= wanderInterval) {
         sprite.setData("lastWander", performance.now());
         const direction = Phaser.Math.RND.pick([[1, 0], [-1, 0], [0, 1], [0, -1]]);
-        setSpriteInMotion(name, direction[0], direction[1], speed, distance);
+        setSpriteInMotion(name, direction[0], direction[1], speed, distance, true);
       }
       return;
     }
 
     if (!sprite.getData("sightAlert")) {
       sprite.setData("sightAlert", true);
-      scene.tweens.killTweensOf(sprite);
-      if (sprite.body && typeof sprite.body.stop === "function") sprite.body.stop();
+      stopSpriteMotion(name);
 
       const alertText = scene.add.text(sprite.x, sprite.y - sprite.displayHeight * 0.6, "!", {
         fontSize: "28px",
@@ -571,7 +588,8 @@ function startSpriteApproachOnSight(
       (target.x - sprite.x) / targetDistance,
       (target.y - sprite.y) / targetDistance,
       speed,
-      Math.min(distance, targetDistance)
+      Math.min(distance, targetDistance),
+      true
     );
   }, checkInterval);
 }

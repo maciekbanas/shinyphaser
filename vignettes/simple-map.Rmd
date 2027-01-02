@@ -1,116 +1,161 @@
 ---
-title: "Create a simple tile map"
+title: "Build a tile map"
 output: rmarkdown::html_vignette
 vignette: >
-  %\VignetteIndexEntry{Create a simple tile map}
+  %\VignetteIndexEntry{Build a tile map}
   %\VignetteEngine{knitr::rmarkdown}
   %\VignetteEncoding{UTF-8}
 ---
 
-```{r, include=FALSE}
-knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+Five small grass images are enough to fill the Hedgehog game's 3,200 × 1,600
+pixel meadow. We'll arrange them in R, write a [Tiled](https://www.mapeditor.org/)
+JSON file, and follow the hedgehog across the map with the arrow keys.
+
+```{r echo=FALSE, out.width="480px", fig.alt="The hedgehog moves right across the grass. The camera starts scrolling when the hedgehog reaches the middle of the screen."}
+knitr::include_graphics("assets/simple_map_example.gif")
 ```
 
-A tile map describes which small terrain image belongs at each position in
-a grid. **shinyphaser** loads maps in [Tiled](https://www.mapeditor.org/) JSON
-format through Phaser. These files can be generated programmatically, including
-with LLM assistance, or exported from the Tiled editor using a compatible
-configuration.
+Run the code blocks in order in one R session with **shinyphaser 0.2.1**
+installed. You can generate the entire map without opening the Tiled editor.
 
-This article builds a tiny room from two tiles.
+## Read a small grid
 
-## Start with a tiny room
+Each number in this two-row meadow selects a grass image. The top left
+cell uses `grass_1.png` and the cell below it uses `grass_4.png`.
 
-Create an **8-by-6 room** with only two tile
-IDs: **1 is floor** and **2 is wall**. Each tile is 64 pixels square. The room
-has a border and two wall tiles in the middle:
-
-```text
-########
-#......#
-#..##..#
-#......#
-#......#
-########
+```{r}
+patch <- rbind(
+  c(1, 2, 3, 1),
+  c(4, 5, 1, 2)
+)
+as.vector(t(patch))
 ```
 
-Here `.` means floor and `#` means wall. A small orange square will be the
-player. The complete app, images, and JSON map are already provided in
-`inst/examples/simple-map`, so no file-generation step or Tiled installation
-is needed.
+Tiled reads one row at a time, starting at the top left. R normally reads
+a matrix down its columns. Transposing with `t()` before flattening keeps
+the first four numbers together as the top row.
 
-### Run the example
+## Grow the meadow
 
-With shinyphaser installed, run this from the repository root:
+Use the same dimensions and artwork as the bundled game. A fixed seed
+gives this tutorial its own repeatable arrangement of grass. Keep the
+small patch in the top left so you know where to look for it.
 
-```{r eval=FALSE, purl=FALSE}
-shiny::runApp("inst/examples/simple-map")
+```{r}
+set.seed(42)
+grid <- matrix(sample.int(5, 32 * 16, replace = TRUE), nrow = 16, ncol = 32)
+grid[1:2, 1:4] <- patch
+cols <- ncol(grid)
+rows <- nrow(grid)
+tile <- 100
 ```
 
-The example contains:
+Each tile measures 100 × 100 pixels. The grid contains 512 cells, but the
+browser only needs to load five grass images. Use their filenames in the
+map and create a temporary directory for the JSON file.
 
-```text
-inst/examples/simple-map/
-  app.R
-  www/
-    room.json
-    floor.png
-    wall.png
-    player.png
+```{r}
+folder <- tempfile("meadow-")
+dir.create(folder)
+grass <- paste0("grass_", 1:5)
+images <- paste0(grass, ".png")
 ```
 
-`room.json` contains the 8-by-6 tile grid and two embedded tileset definitions.
-Each tileset contains one image, and only the wall tile has the Boolean
-property `collides = true`.
+## Write the Tiled JSON
 
-### How the app loads the map
+Each image is a **tileset** containing one tile. Its `firstgid` is the
+number we used in the grid. The **layer** stores the flattened grid and
+has a name we'll pass to Phaser.
 
-The following code is the supplied **`inst/examples/simple-map/app.R`**:
+```{r}
+tilesets <- lapply(seq_along(grass), function(i) {
+  list(firstgid = i, name = grass[i], image = images[i],
+       tilewidth = tile, tileheight = tile,
+       imagewidth = tile, imageheight = tile,
+       columns = 1, tilecount = 1)
+})
 
-```{r tiny-map-app, eval=FALSE}
+terrain <- list(
+  id = 1, name = "terrain", type = "tilelayer",
+  width = cols, height = rows, x = 0, y = 0,
+  opacity = 1, visible = TRUE, data = as.vector(t(grid))
+)
+
+meadow <- list(
+  type = "map", version = "1.10", orientation = "orthogonal",
+  renderorder = "right-down", infinite = FALSE,
+  width = cols, height = rows, tilewidth = tile, tileheight = tile,
+  tilesets = tilesets, layers = list(terrain)
+)
+jsonlite::write_json(meadow, file.path(folder, "meadow.json"),
+                     auto_unbox = TRUE, pretty = TRUE)
+```
+
+The map is now in `folder`. It references the PNG files by name.
+
+## Follow the hedgehog
+
+Copy the five grass tiles and player sprite from the installed package
+into the same directory as the map. To keep the map and its artwork,
+copy this directory into your project before closing R.
+
+Shiny serves these files under `meadow/`. The tileset names
+must match the names in the JSON, and each URL must point to the
+corresponding image. Phaser loads from jsDelivr, so the browser needs
+internet access.
+
+```{r eval=FALSE}
 library(shiny)
 library(shinyphaser)
 
-game <- PhaserGame$new(width = 512, height = 384)
-ui <- tagList(tags$p("Arrow keys: move the orange square. Walls block movement."),
-              game$use_phaser())
+assets <- system.file("examples", "hedgehog", "www",
+                      package = "shinyphaser", mustWork = TRUE)
+files <- c(file.path(assets, "terrain", images),
+           file.path(assets, "sprites", "hedgehog_32.png"))
+if (!all(file.exists(files))) {
+  stop("Missing Hedgehog artwork. Install shinyphaser 0.2.1 or later and restart R.")
+}
+copied <- file.copy(files, folder, overwrite = TRUE)
+if (!all(copied)) {
+  stop("Could not copy: ", paste(basename(files[!copied]), collapse = ", "))
+}
+addResourcePath("meadow", folder)
+game <- PhaserGame$new(width = 600, height = 360)
+ui <- tagList(game$use_phaser())
 
 server <- function(input, output, session) {
-  game <- PhaserGame$new(width = 512, height = 384)
-  game$set_shiny_session(session)
-  game$set_world_bounds(512, 384)
+  game$set_shiny_session()
+  game$set_world_bounds(cols * tile, rows * tile)
   game$add_map(
-    map_key = "room", map_url = "room.json",
-    tileset_urls = c("floor.png", "wall.png"),
-    tileset_names = c("floor", "wall"), layer_name = "terrain"
+    map_key = "field", map_url = "meadow/meadow.json",
+    tileset_urls = paste0("meadow/", images),
+    tileset_names = grass, layer_name = terrain$name
   )
+
   player <- game$add_sprite(
-    "player", "player.png", x = 96, y = 96,
-    frame_width = 32, frame_height = 32, frame_count = 1, frame_rate = 1
+    "hedgehog", "meadow/hedgehog_32.png", x = 100, y = 180,
+    frame_width = 32, frame_height = 32
   )
-  player$add_player_controls(speed = 140)
-  game$enable_terrain_collision("player")
+  player$set_scale(2)
+  player$add_player_controls(speed = 200)
+  player$follow_camera()
 }
 
 shinyApp(ui, server)
 ```
 
-Shiny serves the files in the app's `www/` folder, so the URLs above need no
-extra resource-path setup. The first loaded map becomes active automatically.
-The 512-by-384 canvas matches `8 * 64` by `6 * 64` pixels, and the player
-starts in the center of the first interior floor tile.
+Hold the right arrow. The hedgehog first crosses the screen, then stays
+near the center as the grass scrolls past. At the far edge the camera
+stops and the hedgehog can walk to the edge of the canvas. The **world**
+is the whole meadow. The **camera** shows just 600 × 360 pixels of it.
 
-Try moving across the floor and into both the border and the middle wall.
-To change the room, edit the tile-data array in `www/room.json` (1 for floor,
-2 for wall), or open that JSON file in Tiled, then restart the app. You now have the same basic ingredients as a larger map: tile IDs,
-tileset images, a terrain layer, and an actor registered for terrain collision.
-Phaser still loads from jsDelivr, so the browser needs Internet access.
+## Try changing the terrain
 
-### See the example in action
+Set `grid[2, ] <- 5` before creating `terrain`, then rerun the remaining
+blocks and reopen the app. Look for a continuous strip of the same grass
+in the second row.
 
-The orange square moves across the floor and stops at the room's border and
-the wall in the middle:
-
-```{r, echo=FALSE, out.width="512px", fig.alt="Orange player moving through a small tile map and colliding with walls"}
-knitr::include_graphics("assets/simple_map_example.gif")
-```
+All five grass tiles are walkable. To add solid obstacles, try
+[walking behind trees](scenery-depth.html). To build walls into the tile
+layer, set the Boolean tile property `collides` to `true` for wall tiles
+and call `game$enable_terrain_collision("hedgehog")` after adding the sprite.

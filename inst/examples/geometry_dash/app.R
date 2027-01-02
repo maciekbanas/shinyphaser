@@ -55,9 +55,8 @@ server <- function(input, output, session) {
   for (x in seq(0, course_width, by = 120)) {
     game$add_rectangle(paste0("grid_", x), x, 200, 1, 400, "0x202c48")
   }
-  game$add_rectangle("floor_art", course_width / 2, 440, course_width, 80, "0x243750")
+  game$add_rectangle("floor", course_width / 2, 440, course_width, 80, "0x243750", static = TRUE)
   game$add_rectangle("floor_edge", course_width / 2, 402, course_width, 4, "0x59f5d0")
-  game$add_collision_rectangle("floor", course_width / 2, 440, course_width, 80)
 
   player <- game$add_sprite("cube", "geometry-dash-assets/cube.png", 120, 384,
                             frame_width = 32, frame_height = 32)
@@ -89,7 +88,8 @@ server <- function(input, output, session) {
     x <- c(560, 900, 1240, 1580, 1920, 2260, 2600, 2940)[i]
     name <- paste0("spike_", i)
     game$add_image(paste0(name, "_art"), "geometry-dash-assets/spike.png", x, 380)
-    game$add_collision_rectangle(name, x, 385, 20, 30)
+    game$add_rectangle(name, x, 385, 20, 30,
+                       visible = FALSE, static = TRUE)
     game$add_overlap("cube", name, browser_action = browser_actions({
       if (alive$is_true()) {
         alive$set(FALSE)
@@ -99,10 +99,9 @@ server <- function(input, output, session) {
     }))
   }
 
-  game$add_rectangle("finish_art", 3300, 300, 8, 200, "0x59f5d0")
+  game$add_rectangle("finish", 3300, 300, 8, 200, "0x59f5d0", static = TRUE)
   game$add_text("FINISH", "finish_label", 3240, 165,
                 style = list(fontSize = "24px", color = "#59f5d0"))
-  game$add_collision_rectangle("finish", 3300, 300, 8, 200)
   game$add_overlap("cube", "finish", browser_action = browser_actions({
     if (alive$is_true()) {
       alive$set(FALSE)

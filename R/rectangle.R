@@ -14,13 +14,18 @@ Rectangle <- R6::R6Class(
     #' @param color Character. Fill color in Phaser-compatible format.
     #' @param visible Logical. Whether rectangle is initially visible.
     #' @param clickable Logical. Whether rectangle emits click events.
+    #' @param static Logical. Give the rectangle a fixed physics body for collisions
+    #'   and overlaps. Use with visible = FALSE for an invisible obstacle.
     #' @param session Shiny session object.
     initialize = function(name, x, y, width, height, color, visible, clickable,
-                          session = getDefaultReactiveDomain()) {
+                          session = getDefaultReactiveDomain(), static = FALSE) {
       private$session <- session
       private$name <- name
-      js <- sprintf("addRectangle('%s', %d, %d, %d, %d, %s, %s, %s);",
-                    name, x, y, width, height, color, tolower(visible), tolower(clickable))
+      js <- sprintf(
+        "addRectangle(%s, %.15g, %.15g, %.15g, %.15g, %s, %s, %s, %s);",
+        jsonlite::toJSON(name, auto_unbox = TRUE), x, y, width, height,
+        color, tolower(visible), tolower(clickable), tolower(static)
+      )
       send_js(private, js)
     },
     #' @description Show a previously added rectangle.

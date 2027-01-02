@@ -31,4 +31,9 @@ articles:
     navbar: General
     contents:
       - browser-server-actions
+  - title: Advanced topics
+    navbar: Advanced topics
+    contents:
       - simple-map
+      - approach-on-sight
+      - scenery-depth

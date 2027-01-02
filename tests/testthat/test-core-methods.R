@@ -38,7 +38,7 @@ test_that("Image and Rectangle methods send expected JS", {
   expect_true(any(grepl("setSpriteDepth\\('ground', 20.000000\\);", msgs)))
   expect_true(any(grepl('setSpriteScale("ground", 8, 8);', msgs, fixed = TRUE)))
   expect_true(any(grepl('setSpriteScale("ground", 8, 6);', msgs, fixed = TRUE)))
-  expect_true(any(grepl("addRectangle\\('hitbox', 1, 2, 3, 4, 0xff00ff, true, true\\);", msgs)))
+  expect_true('addRectangle("hitbox", 1, 2, 3, 4, 0xff00ff, true, true, false);' %in% msgs)
   expect_true(any(grepl("showImage\\('hitbox'\\);", msgs)))
   expect_true(any(grepl("hideImage\\('hitbox'\\);", msgs)))
   expect_true(any(grepl("followSpriteWithCamera\\('hitbox', 0.400000, 0.500000, true\\);", msgs)))
@@ -242,7 +242,7 @@ test_that("PhaserGame can create Sound objects", {
   expect_true(any(grepl("addSound\\(\\\"jump\\\", \\\"jump.wav\\\", 0.400000, true\\);", msgs)))
 })
 
-test_that("activate_map serializes realm object arguments as arrays", {
+test_that("activate_map serializes map object arguments as arrays", {
   session <- make_mock_session()
   game <- PhaserGame$new()
   game$set_shiny_session(session)
@@ -466,23 +466,11 @@ test_that("collision rectangles create invisible static physics bodies", {
   session <- make_mock_session()
   game <- PhaserGame$new()
   game$set_shiny_session(session)
-  game$add_collision_rectangle("tree_base", 100, 175, 200, 50)
+  rect <- game$add_rectangle("tree_base", 100, 175.5, 200, 50,
+                             visible = FALSE, static = TRUE)
+  expect_s3_class(rect, "Rectangle")
   msgs <- vapply(session$get_messages(), function(m) m$message$js, character(1))
-  expect_true(any(grepl(
-    'addCollisionRectangle("tree_base", 100.000000, 175.000000, 200.000000, 50.000000);',
-    msgs, fixed = TRUE
-  )))
-
-  game_js <- readLines(
-    system.file("www", "phaser-game.js", package = "shinyphaser"), warn = FALSE
-  )
-  expect_true(any(grepl(
-    "scene.add.rectangle(x, y, width, height, 0x000000, 0)",
-    game_js, fixed = TRUE
-  )))
-  expect_true(any(grepl(
-    "scene.physics.add.existing(rectangle, true);", game_js, fixed = TRUE
-  )))
+  expect_true('addRectangle("tree_base", 100, 175.5, 200, 50, 0x000000, false, false, true);' %in% msgs)
 })
 
 test_that("image visibility waits for asynchronously loaded images", {

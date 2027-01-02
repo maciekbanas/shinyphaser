@@ -15,8 +15,8 @@ function addImage(imageName, imageUrl, x = null, y = null, visible = true, click
     }
     scene[imageName].setVisible(visible);
     applyPendingSpriteActions(imageName);
-    if (typeof applyRealmObjectVisibility === "function") {
-      applyRealmObjectVisibility(imageName);
+    if (typeof applyMapObjectVisibility === "function") {
+      applyMapObjectVisibility(imageName);
     }
 
     if (typeof applyPendingCameraFollows === "function") {
