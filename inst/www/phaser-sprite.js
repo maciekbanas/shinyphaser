@@ -531,7 +531,8 @@ function startSpriteApproachOnSight(
   distance,
   checkInterval = 250,
   alertDuration = 1200,
-  wanderInterval = 1500
+  wanderInterval = 1500,
+  browserActions = []
 ) {
   if (!GameBridge.sightApproachIntervals) GameBridge.sightApproachIntervals = {};
   if (GameBridge.sightApproachIntervals[name]) {
@@ -560,6 +561,7 @@ function startSpriteApproachOnSight(
     if (!sprite.getData("sightAlert")) {
       sprite.setData("sightAlert", true);
       stopSpriteMotion(name);
+      runBrowserActionList(browserActions, sprite, target);
 
       const alertText = scene.add.text(sprite.x, sprite.y - sprite.displayHeight * 0.6, "!", {
         fontSize: "28px",

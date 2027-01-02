@@ -23,6 +23,7 @@ GameBridge.lastHeroOverlapState = GameBridge.lastHeroOverlapState || "";
 GameBridge.nextHeroOverlapSendAt = GameBridge.nextHeroOverlapSendAt || 0;
 GameBridge.sounds = GameBridge.sounds || {};
 GameBridge.pendingSoundActions = GameBridge.pendingSoundActions || {};
+GameBridge.soundPlayGenerations = GameBridge.soundPlayGenerations || {};
 GameBridge.directionalAttackMemory = 1500;
 
 function rememberMovementDirection(sprite, direction, time) {
@@ -241,15 +242,26 @@ function addSound(name, url, volume = 1, loop = false) {
 }
 
 function playSound(name, volume = null, loop = null) {
+  // A stop while the asset is loading or Web Audio is unlocking must
+  // cancel older pending playback, not let it restart after the game ends.
+  const generation = GameBridge.soundPlayGenerations[name] || 0;
   withSound(name, (sound) => {
     const config = {};
     if (volume !== null) config.volume = volume;
     if (loop !== null) config.loop = loop;
+    const play = () => {
+      if ((GameBridge.soundPlayGenerations[name] || 0) === generation) {
+        sound.play(config);
+      }
+    };
+    if ((GameBridge.soundPlayGenerations[name] || 0) !== generation) return;
     const context = scene && scene.sound && scene.sound.context;
     if (context && context.state === "suspended") {
-      context.resume().then(() => sound.play(config));
+      context.resume().then(play).catch((error) => {
+        console.warn("Could not unlock audio", error);
+      });
     } else {
-      sound.play(config);
+      play();
     }
   });
 }
@@ -263,6 +275,7 @@ function resumeSound(name) {
 }
 
 function stopSound(name) {
+  GameBridge.soundPlayGenerations[name] = (GameBridge.soundPlayGenerations[name] || 0) + 1;
   withSound(name, (sound) => sound.stop());
 }
 

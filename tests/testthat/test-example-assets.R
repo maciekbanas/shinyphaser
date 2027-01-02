@@ -11,8 +11,9 @@ test_that("game examples resolve their own assets when sourced elsewhere", {
       }
     }, envir = environment())
 
+    app_env <- new.env(parent = globalenv())
     app <- withr::with_dir(tempdir(), {
-      source(app_file, local = new.env(parent = globalenv()))$value
+      source(app_file, local = app_env)$value
     })
     expect_s3_class(app, "shiny.appobj")
     expect_identical(
@@ -20,6 +21,18 @@ test_that("game examples resolve their own assets when sourced elsewhere", {
       normalizePath(file.path(app_dir, "www"), winslash = "/")
     )
     expect_true(length(list.files(file.path(app_dir, "www"), recursive = TRUE)) > 0)
+    if (name == "hedgehog") {
+      # Exercise the actual server function so all its browser action blocks
+      # are compiled and the five local sounds are registered.
+      shiny::testServer(app_env$server, {
+        expect_s3_class(music, "Sound")
+        expect_s3_class(apple_sound, "Sound")
+        expect_s3_class(fox_alert, "Sound")
+        expect_s3_class(badger_alert, "Sound")
+        expect_s3_class(rustle, "Sound")
+        expect_false(game_over)
+      })
+    }
   })
 })
 
@@ -33,4 +46,19 @@ test_that("the hedgehog meadow uses local terrain assets", {
   images <- vapply(map$tilesets, function(x) x$image, character(1))
   plants <- c("tree_1.png", paste0("bush_", 1:3, ".png"))
   expect_true(all(file.exists(file.path(terrain, c(images, plants)))))
+})
+
+
+test_that("Hedgehog bundles all local CC0 audio assets", {
+  audio_dir <- system.file("examples", "hedgehog", "www", "audio",
+                           package = "shinyphaser", mustWork = TRUE)
+  files <- c("meadow.ogg", "apple.wav", "badger-alert.wav", "fox-alert.wav",
+             "rustle.ogg")
+  expect_true(all(file.exists(file.path(audio_dir, files))))
+  signatures <- vapply(file.path(audio_dir, files), function(path) {
+    rawToChar(readBin(path, "raw", n = 4))
+  }, character(1), USE.NAMES = FALSE)
+  expect_identical(signatures, c("OggS", "RIFF", "RIFF", "RIFF", "OggS"))
+  expect_true(file.exists(file.path(audio_dir, "..", "..", "AUDIO-CREDITS.md")))
+  expect_lt(sum(file.info(file.path(audio_dir, files))$size), 2e6)
 })

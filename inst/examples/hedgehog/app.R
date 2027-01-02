@@ -28,6 +28,23 @@ server <- function(input, output, session) {
 
   game$set_shiny_session()
 
+  # Keep the music and cues local to the example. Start the music on the
+  # first movement key so browsers can unlock audio in a user gesture.
+  audio <- "hedgehog-assets/audio/"
+  music <- game$add_sound("meadow_music", paste0(audio, "meadow.ogg"),
+                          volume = 0.18, loop = TRUE)
+  apple_sound <- game$add_sound("apple_pickup", paste0(audio, "apple.wav"),
+                                volume = 0.4)
+  badger_alert <- game$add_sound("badger_alert", paste0(audio, "badger-alert.wav"),
+                                 volume = 0.5)
+  fox_alert <- game$add_sound("fox_alert", paste0(audio, "fox-alert.wav"),
+                              volume = 0.5)
+  rustle <- game$add_sound("rustle", paste0(audio, "rustle.ogg"),
+                           volume = 0.2)
+  audio_enabled <- game$add_state("meadow_audio_enabled", TRUE)
+  audio_started <- game$add_state("meadow_audio_started", FALSE)
+  audio_finished <- game$add_state("meadow_audio_finished", FALSE)
+
   terrain <- "hedgehog-assets/terrain/"
   game$set_world_bounds(3200, 1600)
   game$add_map(
@@ -132,10 +149,52 @@ server <- function(input, output, session) {
   score_text$set_scroll_factor(0)
   score_text$set_depth(2000)
 
+  sound_hint <- game$add_text("Sound: on (M to mute)", "sound_hint", x = 30, y = 60,
+                              style = list(font_size = "16px"))
+  sound_hint$set_scroll_factor(0)
+  sound_hint$set_depth(2000)
+
+  for (key in c("ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown")) {
+    game$add_control(key, browser_action = browser_actions({
+      if (audio_enabled$is_true() && audio_started$is_false() && audio_finished$is_false()) {
+        audio_started$set(TRUE)
+        music$play()
+      }
+    }))
+  }
+  audio_toggle <- game$add_cooldown("meadow_audio_toggle", 500)
+  game$add_control("KeyM", browser_action = browser_actions({
+    if (audio_finished$is_false() && audio_toggle$ready()) {
+      audio_toggle$trigger()
+      if (audio_enabled$is_true()) {
+        audio_enabled$set(FALSE)
+        audio_started$set(FALSE)
+        music$stop()
+        apple_sound$stop()
+        badger_alert$stop()
+        fox_alert$stop()
+        rustle$stop()
+        sound_hint$set("Sound: off (M to unmute)")
+      } else {
+        audio_enabled$set(TRUE)
+        audio_started$set(TRUE)
+        music$play()
+        sound_hint$set("Sound: on (M to mute)")
+      }
+    }
+  }))
+
   finish_game <- function(won, animal = NULL) {
     if (game_over) return()
     game_over <<- TRUE
-    session$sendCustomMessage("phaser", list(js = "scene.scene.pause();"))
+    session$sendCustomMessage("phaser", list(js =
+      'setBrowserState("meadow_audio_finished", true); scene.scene.pause();'))
+    music$stop()
+    badger_alert$stop()
+    fox_alert$stop()
+    rustle$stop()
+    # Let the final apple's short pickup sound finish naturally on a win.
+    if (!won) apple_sound$stop()
     shinyalert::shinyalert(
       title = if (won) "You won!" else "Game over",
       text = if (won) "You collected all the apples!" else paste("A", animal, "caught you!"),
@@ -148,7 +207,12 @@ server <- function(input, output, session) {
 
   game$add_overlap(
     object_one = "hedgehog", group = "apples", input = input,
-    browser_action = browser_actions({ apples$disable() }),
+    browser_action = browser_actions({
+      apples$disable()
+      if (audio_enabled$is_true() && audio_started$is_true() && audio_finished$is_false()) {
+        apple_sound$play()
+      }
+    }),
     server_action = function(evt) {
       key <- paste(evt$x2, evt$y2)
       if (game_over || key %in% collected) return()
@@ -189,10 +253,17 @@ server <- function(input, output, session) {
       object_one = "hedgehog", object_two = name, input = input,
       server_action = function(evt) finish_game(FALSE, animal)
     )
+    alert_sound <- if (animal == "fox") fox_alert else badger_alert
     enemy$start_approach_on_sight(
       "hedgehog", sight_range = 240,
       speed = if (animal == "fox") 2 * badger_speed else badger_speed,
-      distance = 45, check_interval = 100, wander_interval = 1500
+      distance = 45, check_interval = 100, wander_interval = 1500,
+      browser_action = browser_actions({
+        if (audio_enabled$is_true() && audio_started$is_true() && audio_finished$is_false()) {
+          alert_sound$play()
+          rustle$play()
+        }
+      })
     )
   })
 
@@ -201,6 +272,10 @@ server <- function(input, output, session) {
   )
   boost_cooldown <- game$add_cooldown("hedgehog_boost", boost_duration * 1000)
   game$add_control("Space", browser_action = browser_actions({
+    if (audio_enabled$is_true() && audio_started$is_false() && audio_finished$is_false()) {
+      audio_started$set(TRUE)
+      music$play()
+    }
     if (boost_cooldown$ready()) {
       boost_cooldown$trigger()
       hedgehog$play_animation("hedgehog_run", duration = boost_duration * 1000)

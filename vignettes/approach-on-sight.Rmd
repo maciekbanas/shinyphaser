@@ -67,3 +67,24 @@ The same step now takes 0.9 seconds. Try zigzagging, then shorten
 
 Catching the player is a separate rule. In a game, use
 `game$add_overlap()` to decide what happens on contact.
+
+
+## Add a sound when the enemy notices the player
+
+Use the optional `browser_action` argument to play a sound as the yellow
+exclamation mark appears. Register the sound once, then use an action
+block so it plays in the browser without waiting for Shiny. It fires
+once per enemy when the target enters sight, and can fire again if the
+target escapes and re-enters sight. This example uses the bundled
+Hedgehog audio (see its AUDIO-CREDITS.md).
+
+```{r eval=FALSE}
+warning <- game$add_sound("fox_alert", "meadow/audio/fox-alert.wav",
+                          volume = 0.5)
+fox$start_approach_on_sight(
+  target_name = "hedgehog", sight_range = 240,
+  speed = 100, distance = 45,
+  check_interval = 100,
+  browser_action = browser_actions({ warning$play() })
+)
+```

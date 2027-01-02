@@ -272,18 +272,29 @@ Sprite <- R6::R6Class(
     #' @param check_interval Numeric. Milliseconds between sight checks.
     #' @param alert_duration Numeric. Milliseconds to show the alert while approaching.
     #' @param wander_interval Numeric. Milliseconds between random movements while the target is out of sight.
+    #' @param browser_action Actions created with [browser_actions()] that run
+    #'   once when the target enters sight, not on every sight check.
     start_approach_on_sight = function(target_name,
                                        sight_range,
                                        speed,
                                        distance,
                                        check_interval = 250,
                                        alert_duration = 1200,
-                                       wander_interval = 1500) {
+                                       wander_interval = 1500,
+                                       browser_action = browser_actions()) {
+      # Keep the no-action call independent of how the package was attached.
+      browser_spec <- if (missing(browser_action)) NULL else {
+        compile_browser_actions(substitute(browser_action), parent.frame())
+      }
+      action_json <- if (length(browser_spec)) {
+        jsonlite::toJSON(browser_spec, auto_unbox = TRUE, null = "null")
+      } else "[]"
       js <- sprintf(
-        "startSpriteApproachOnSight(%s, %s, %f, %f, %f, %f, %f, %f);",
+        "startSpriteApproachOnSight(%s, %s, %f, %f, %f, %f, %f, %f, %s);",
         jsonlite::toJSON(private$name, auto_unbox = TRUE),
         jsonlite::toJSON(target_name, auto_unbox = TRUE),
-        sight_range, speed, distance, check_interval, alert_duration, wander_interval
+        sight_range, speed, distance, check_interval, alert_duration, wander_interval,
+        action_json
       )
       send_js(private, js)
     }
