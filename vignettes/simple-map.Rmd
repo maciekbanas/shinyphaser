@@ -156,10 +156,6 @@ blocks and reopen the app. Look for a continuous strip of the same grass
 in the second row.
 
 All five grass tiles are walkable. To add solid obstacles, try
-[walking behind trees](scenery-depth.html). For walls built directly into
-a tile layer, the bundled room example uses a `collides` tile property
-and `game$enable_terrain_collision("player")`.
-
-```{r eval=FALSE}
-shiny::runApp(system.file("examples", "simple-map", package = "shinyphaser"))
-```
+[walking behind trees](scenery-depth.html). To build walls into the tile
+layer, set the Boolean tile property `collides` to `true` for wall tiles
+and call `game$enable_terrain_collision("hedgehog")` after adding the sprite.

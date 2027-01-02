@@ -39,6 +39,8 @@ let characters walk behind trees.
 * Three badgers and two foxes chase the hedgehog within 240 pixels.
   Foxes move twice as fast as badgers.
 * Removed the bundled Swamps RPG example. Its gameplay APIs remain available.
+* Removed the bundled `simple-map` room demo. **Build a tile map** uses
+  the Hedgehog meadow assets.
 
 ## Documentation
 
