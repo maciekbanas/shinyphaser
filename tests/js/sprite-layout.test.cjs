@@ -194,3 +194,46 @@ test('wandering and pursuit leave position updates to Arcade Physics', () => {
   context.stopSpriteMotion('fox');
   assert.deepEqual(velocity, [0, 0]);
 });
+
+test('sight actions fire once per entry for each individual enemy', () => {
+  const {context, scene, add} = runtime();
+  const data = new Map(), ticks = [], played = [];
+  for (const name of ['fox', 'badger', 'player']) {
+    const sprite = add(name);
+    sprite.name = name;
+    sprite.x = name === 'player' ? 500 : 0;
+    sprite.displayHeight = 50;
+    data.set(name, new Map());
+    sprite.getData = key => data.get(name).get(key);
+    sprite.setData = (key, value) => data.get(name).set(key, value);
+  }
+  scene.children = {getByName: name => scene[name]};
+  scene.add = {text: () => ({setOrigin() { return this; }, setDepth() { return this; }})};
+  scene.tweens = {isTweening: () => false, add() {}};
+  context.Phaser.Math = {
+    Distance: {Between: (x, y, a, b) => Math.hypot(a-x, b-y)},
+    RND: {pick: directions => directions[0]}
+  };
+  context.performance = {now: () => 2000};
+  context.setInterval = fn => { ticks.push(fn); return ticks.length; };
+  context.stopSpriteMotion = () => {};
+  context.setSpriteInMotion = () => {};
+  context.playSound = name => played.push(name);
+  for (const name of ['fox', 'badger']) {
+    context.startSpriteApproachOnSight(name, 'player', 240, 100, 45,
+      100, 1200, 1500, [{play_sound: name + '_alert'}]);
+  }
+  const check = () => ticks.forEach(fn => fn());
+
+  check();
+  assert.deepEqual(played, []);
+  scene.player.x = 100;
+  check();
+  check();
+  assert.deepEqual(played, ['fox_alert', 'badger_alert']);
+  scene.player.x = 500;
+  check();
+  scene.player.x = 100;
+  check();
+  assert.deepEqual(played, ['fox_alert', 'badger_alert', 'fox_alert', 'badger_alert']);
+});

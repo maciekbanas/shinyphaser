@@ -483,7 +483,8 @@ an RPG-specific rule.
   distance,
   check_interval = 250,
   alert_duration = 1200,
-  wander_interval = 1500
+  wander_interval = 1500,
+  browser_action = browser_actions()
 )}\if{html}{\out{</div>}}
 }
 
@@ -503,6 +504,9 @@ an RPG-specific rule.
 \item{\code{alert_duration}}{Numeric. Milliseconds to show the alert while approaching.}
 
 \item{\code{wander_interval}}{Numeric. Milliseconds between random movements while the target is out of sight.}
+
+\item{\code{browser_action}}{Actions created with \code{\link[=browser_actions]{browser_actions()}} that run
+once when the target enters sight, not on every sight check.}
 }
 \if{html}{\out{</div>}}
 }

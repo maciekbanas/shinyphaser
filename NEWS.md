@@ -38,6 +38,10 @@ let characters walk behind trees.
   the trunks and bush bases block movement.
 * Three badgers and two foxes chase the hedgehog within 240 pixels.
   Foxes move twice as fast as badgers.
+* Added looping music, apple pickup sounds, and distinct enemy alerts to
+  Hedgehog. Press M to mute or unmute.
+* Added optional browser actions to `Sprite$start_approach_on_sight()`,
+  executed once per entry into sight (for example to play an alert sound).
 * Removed the bundled Swamps RPG example. Its gameplay APIs remain available.
 * Removed the bundled `simple-map` room demo. **Build a tile map** uses
   the Hedgehog meadow assets.

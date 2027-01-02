@@ -137,8 +137,30 @@ test_that("Sprite utility methods send expected JS", {
   expect_true(any(grepl("setGravity\\('hero', 1, 2\\);", msgs)))
   expect_true(any(grepl("setBounce\\('hero', 0.500000\\);", msgs)))
   expect_true(any(grepl("setSpriteInMotion\\('hero', 1, 0, 90, 45\\);", msgs)))
-  expect_true(any(grepl('startSpriteApproachOnSight("hero", "mushroom_man", 500.000000, 120.000000, 80.000000, 250.000000, 1200.000000, 1500.000000);', msgs, fixed = TRUE)))
+  expect_true(any(grepl('startSpriteApproachOnSight("hero", "mushroom_man", 500.000000, 120.000000, 80.000000, 250.000000, 1200.000000, 1500.000000, []);', msgs, fixed = TRUE)))
   expect_true(any(grepl("destroySprite\\('hero'\\);", msgs)))
+})
+
+test_that("sight approach compiles a browser-side sound action", {
+  session <- make_mock_session()
+  game <- PhaserGame$new()
+  game$set_shiny_session(session)
+  fox <- game$add_sprite("fox", "fox.png", 0, 0, 32, 32, 1, 1)
+  alert <- game$add_sound("fox_alert", "fox-alert.wav")
+  enabled <- game$add_state("audio_enabled", TRUE)
+  fox$start_approach_on_sight(
+    "hero", 240, 100, 45, browser_action = browser_actions({
+      if (enabled$is_true()) alert$play(volume = 0.5)
+    })
+  )
+  msgs <- vapply(session$get_messages(), function(m) m$message$js, character(1))
+  sight <- grep("startSpriteApproachOnSight", msgs, fixed = TRUE, value = TRUE)
+  expect_length(sight, 1)
+  expect_match(sight, '"play_sound":"fox_alert","volume":0.5', fixed = TRUE)
+  expect_match(sight, '"state":"audio_enabled"', fixed = TRUE)
+  expect_false(any(grepl('^playSound', msgs)))
+  expect_error(fox$start_approach_on_sight("hero", 240, 100, 45,
+                                          browser_action = list()), "browser_actions")
 })
 
 test_that("Text methods send expected JS", {
