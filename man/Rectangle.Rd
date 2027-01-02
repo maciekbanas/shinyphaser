@@ -36,7 +36,8 @@ Add a rectangle object to the Phaser scene.
   color,
   visible,
   clickable,
-  session = getDefaultReactiveDomain()
+  session = getDefaultReactiveDomain(),
+  static = FALSE
 )}\if{html}{\out{</div>}}
 }
 
@@ -60,6 +61,9 @@ Add a rectangle object to the Phaser scene.
 \item{\code{clickable}}{Logical. Whether rectangle emits click events.}
 
 \item{\code{session}}{Shiny session object.}
+
+\item{\code{static}}{Logical. Give the rectangle a fixed physics body for collisions
+and overlaps. Use with visible = FALSE for an invisible obstacle.}
 }
 \if{html}{\out{</div>}}
 }

@@ -31,7 +31,7 @@ within 240 pixels. Foxes move twice as fast as badgers. Both wander when
 the hedgehog is out of range.
 
 The example uses a tiled meadow and a camera that follows the hedgehog.
-Each tree and bush has a small `add_collision_rectangle()` at its base.
+Each tree and bush has a small invisible static rectangle at its base.
 The animals use `set_depth_by_y()` so they can [pass behind the leaves](scenery-depth.html)
 and appear in front again when their feet are below the plant.
 

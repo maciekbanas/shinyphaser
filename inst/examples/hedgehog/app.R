@@ -54,7 +54,8 @@ server <- function(input, output, session) {
     art <- game$add_image(name, paste0(terrain, asset, ".png"), x, base_y - height / 2)
     art$set_depth(base_y)
     footprint <- paste0(name, "_footprint")
-    game$add_collision_rectangle(footprint, x, base_y - thickness / 2, width, thickness)
+    game$add_rectangle(footprint, x, base_y - thickness / 2, width, thickness,
+                       visible = FALSE, static = TRUE)
     footprint
   }
 

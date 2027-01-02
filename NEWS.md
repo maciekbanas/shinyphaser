@@ -16,6 +16,12 @@ let characters walk behind trees.
 * Fixed missing textures by waiting for the image to load before creating
   static group members.
 
+## Breaking change
+
+* Replaced `add_collision_rectangle()` with `add_rectangle()`. Keep the same
+  first five arguments and add `visible = FALSE, static = TRUE`. Existing
+  collider and overlap calls stay the same.
+
 ## Game examples
 
 * Fixed `start_approach_on_sight()` so wandering and chasing sprites respect

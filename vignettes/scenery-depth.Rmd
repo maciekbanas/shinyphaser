@@ -46,8 +46,9 @@ server <- function(input, output, session) {
   player$set_depth_by_y(offset = 28)
   player$add_player_controls(speed = 200)
 
-  game$add_collision_rectangle(
-    "roots", x = 400, y = base_y - 12, width = 64, height = 24
+  game$add_rectangle(
+    "roots", x = 400, y = base_y - 12, width = 64, height = 24,
+    visible = FALSE, static = TRUE
   )
   game$add_collider("hedgehog", "roots")
 }

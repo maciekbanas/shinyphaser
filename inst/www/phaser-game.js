@@ -733,12 +733,16 @@ function addGroupOverlap(objectName, groupName, inputId, browserActions = [], mo
   );
 }
 
-function addRectangle(name, x, y, width, height, fillColor, visible = true, clickable = true) {
+function addRectangle(name, x, y, width, height, fillColor, visible = true, clickable = true, isStatic = false) {
   scene[name] = scene.add.rectangle(x, y, width, height, fillColor).setName(name);
   if (clickable) {
     scene[name].setInteractive();
   }
   scene[name].setVisible(visible);
+  if (isStatic) {
+    scene.physics.add.existing(scene[name], true);
+    applyRealmObjectVisibility(name);
+  }
 
   if (typeof applyPendingCameraFollows === "function") {
     applyPendingCameraFollows();
@@ -748,17 +752,6 @@ function addRectangle(name, x, y, width, height, fillColor, visible = true, clic
   }
   if (typeof applyPendingSpriteActions === "function") {
     applyPendingSpriteActions(name);
-  }
-}
-
-function addCollisionRectangle(name, x, y, width, height) {
-  const rectangle = scene.add.rectangle(x, y, width, height, 0x000000, 0)
-    .setName(name);
-  scene.physics.add.existing(rectangle, true);
-  scene[name] = rectangle;
-
-  if (typeof applyRealmObjectVisibility === "function") {
-    applyRealmObjectVisibility(name);
   }
 }
 

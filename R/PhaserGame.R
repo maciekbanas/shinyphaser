@@ -158,8 +158,15 @@ PhaserGame <- R6::R6Class(
     #' @param color Character. Fill color in Phaser-compatible format.
     #' @param visible Logical. Whether rectangle is initially visible.
     #' @param clickable Logical. Whether rectangle emits click events.
-    add_rectangle = function(name, x, y, width, height, color, visible = TRUE, clickable = FALSE) {
-      return(Rectangle$new(name, x, y, width, height, color, visible, clickable))
+    #' @param static Logical. Give the rectangle a fixed physics body for collisions
+    #'   and overlaps. Use with visible = FALSE for an invisible obstacle.
+    add_rectangle = function(name, x, y, width, height, color = "0x000000",
+                             visible = TRUE, clickable = FALSE, static = FALSE) {
+      return(Rectangle$new(
+        name, x, y, width, height, color, visible, clickable,
+        session = private$session %||% shiny::getDefaultReactiveDomain(),
+        static = static
+      ))
     },
 
     #' @description Adds a static image to the Phaser scene.
@@ -303,19 +310,6 @@ PhaserGame <- R6::R6Class(
       return(Sprite$new(
         name, url, x, y, frame_width, frame_height, frame_count, frame_rate,
         session = private$session %||% shiny::getDefaultReactiveDomain()
-      ))
-    },
-
-    #' @description Add an invisible static collision rectangle to the world.
-    #' @param name Character. Unique name of the collision rectangle.
-    #' @param x Numeric. X-coordinate of its center.
-    #' @param y Numeric. Y-coordinate of its center.
-    #' @param width Numeric. Collision width in pixels.
-    #' @param height Numeric. Collision height in pixels.
-    add_collision_rectangle = function(name, x, y, width, height) {
-      send_js(private, sprintf(
-        "addCollisionRectangle(%s, %f, %f, %f, %f);",
-        jsonlite::toJSON(name, auto_unbox = TRUE), x, y, width, height
       ))
     },
 
