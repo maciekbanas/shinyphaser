@@ -242,7 +242,7 @@ test_that("PhaserGame can create Sound objects", {
   expect_true(any(grepl("addSound\\(\\\"jump\\\", \\\"jump.wav\\\", 0.400000, true\\);", msgs)))
 })
 
-test_that("activate_map serializes realm object arguments as arrays", {
+test_that("activate_map serializes map object arguments as arrays", {
   session <- make_mock_session()
   game <- PhaserGame$new()
   game$set_shiny_session(session)

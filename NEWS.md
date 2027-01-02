@@ -22,6 +22,13 @@ let characters walk behind trees.
   first five arguments and add `visible = FALSE, static = TRUE`. Existing
   collider and overlap calls stay the same.
 
+## Map activation
+
+* Renamed internal visibility helpers to use map terminology. The public
+  `activate_map()` interface is unchanged.
+* Removed the unused `setNavigationOverlayVisible()` helper and its hardcoded
+  references to `realm_character_marker`, `realm_name_label`, and `leave_map`.
+
 ## Game examples
 
 * Fixed `start_approach_on_sight()` so wandering and chasing sprites respect

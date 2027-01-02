@@ -18,8 +18,7 @@ GameBridge.mapLoadQueue = GameBridge.mapLoadQueue || [];
 GameBridge.mapLoading = GameBridge.mapLoading || false;
 GameBridge.proximityTriggers = GameBridge.proximityTriggers || {};
 GameBridge.proximityElementVisibility = GameBridge.proximityElementVisibility || {};
-GameBridge.realmObjectVisibility = GameBridge.realmObjectVisibility || {};
-GameBridge.navigationOverlayVisible = GameBridge.navigationOverlayVisible || false;
+GameBridge.mapObjectVisibility = GameBridge.mapObjectVisibility || {};
 GameBridge.lastHeroOverlapState = GameBridge.lastHeroOverlapState || "";
 GameBridge.nextHeroOverlapSendAt = GameBridge.nextHeroOverlapSendAt || 0;
 GameBridge.sounds = GameBridge.sounds || {};
@@ -325,33 +324,6 @@ function setPlayerAnimationPrefix(name, prefix) {
   if (sprite) playIfChanged(sprite, animationPrefix + "_idle");
 }
 
-function setNavigationOverlayVisible(visible) {
-  GameBridge.navigationOverlayVisible = Boolean(visible);
-  const element = document.getElementById("leave_map");
-  if (visible && element) {
-    element.style.display = "none";
-    GameBridge.proximityElementVisibility.leave_map = false;
-  }
-
-  const marker = document.getElementById("realm_character_marker");
-  if (marker) {
-    // Keep the realm marker in the same scrolling coordinate space as the
-    // Phaser canvas instead of pinning it to the browser viewport.
-    const container = game?.canvas?.parentElement;
-    if (container && marker.parentElement !== container) {
-      container.style.position = "relative";
-      container.appendChild(marker);
-    }
-    marker.style.display = visible ? "block" : "none";
-  }
-  const realmLabel = document.getElementById("realm_name_label");
-  if (realmLabel) {
-    const container = game?.canvas?.parentElement;
-    if (container && realmLabel.parentElement !== container) container.appendChild(realmLabel);
-    realmLabel.style.display = visible ? "block" : "none";
-  }
-}
-
 function applyWorldBounds(bounds) {
   if (!bounds || !scene || !scene.physics || !scene.cameras) return;
 
@@ -461,7 +433,7 @@ function loadNextMap() {
 function activateMap(mapKey, playerName = null, x = null, y = null,
                      visibleObjects = [], hiddenObjects = []) {
   // R JSON serializers can simplify a one-item vector to a scalar. Normalize
-  // both arguments so realm activation remains safe for zero, one, or many
+  // both arguments so map activation remains safe for zero, one, or many
   // objects, including messages produced by older shinyphaser versions.
   visibleObjects = Array.isArray(visibleObjects)
     ? visibleObjects
@@ -492,7 +464,7 @@ function activateMap(mapKey, playerName = null, x = null, y = null,
 
   [...visibleObjects.map((name) => [name, true]),
    ...hiddenObjects.map((name) => [name, false])].forEach(([name, visible]) => {
-    setRealmObjectVisibility(name, visible);
+    setMapObjectVisibility(name, visible);
   });
 
   const player = playerName && scene.children.getByName(playerName);
@@ -505,17 +477,17 @@ function activateMap(mapKey, playerName = null, x = null, y = null,
   updateProximityTriggers();
 }
 
-function setRealmObjectVisibility(name, visible) {
-  GameBridge.realmObjectVisibility[name] = Boolean(visible);
-  applyRealmObjectVisibility(name);
+function setMapObjectVisibility(name, visible) {
+  GameBridge.mapObjectVisibility[name] = Boolean(visible);
+  applyMapObjectVisibility(name);
 }
 
-function applyRealmObjectVisibility(name) {
-  if (!Object.prototype.hasOwnProperty.call(GameBridge.realmObjectVisibility, name)) return;
+function applyMapObjectVisibility(name) {
+  if (!Object.prototype.hasOwnProperty.call(GameBridge.mapObjectVisibility, name)) return;
   const object = scene && scene.children.getByName(name);
   if (!object) return;
 
-  const visible = GameBridge.realmObjectVisibility[name];
+  const visible = GameBridge.mapObjectVisibility[name];
   object.setVisible(visible).setActive(visible);
   if (object.body) object.body.enable = visible;
 }
@@ -741,7 +713,7 @@ function addRectangle(name, x, y, width, height, fillColor, visible = true, clic
   scene[name].setVisible(visible);
   if (isStatic) {
     scene.physics.add.existing(scene[name], true);
-    applyRealmObjectVisibility(name);
+    applyMapObjectVisibility(name);
   }
 
   if (typeof applyPendingCameraFollows === "function") {
